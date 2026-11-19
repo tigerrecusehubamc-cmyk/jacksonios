@@ -77,7 +77,7 @@ const SurveyCard = React.memo(({
         (typeof survey.name === 'string' ? survey.name : '') ||
         "Survey";
 
-    // Get category and difficulty - format as per requirement
+    // Get category and difficulty.
     const category = (typeof survey.category === 'string' ? survey.category : '') ||
         (isThirdParty ? "External" : "Survey");
     const difficulty = typeof survey.difficulty === 'string' ? survey.difficulty : null;
@@ -164,7 +164,7 @@ const SurveyCard = React.memo(({
                         )}
                     </div>
 
-                    {/* Stats - AC2: Each card must show reward amount */}
+                    {/* Reward amount */}
                     {stats.length > 0 && (
                         <div className="flex gap-2 mt-1" role="list" aria-label="Survey rewards">
                             {stats.map((stat, index) => (
@@ -185,7 +185,7 @@ const SurveyCard = React.memo(({
                             ))}
                         </div>
                     )}
-                    {/* Third-party reward text - AC2: Show reward amount */}
+                    {/* Third-party reward amount */}
                     {isThirdParty && survey.amount && stats.length === 0 && (
                         <div className="flex items-center mt-1">
                             <span className="[font-family:'Poppins',Helvetica] font-medium text-purple-400 text-sm">

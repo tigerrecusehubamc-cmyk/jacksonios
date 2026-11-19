@@ -98,7 +98,6 @@ export const Daily = () => {
                                     </span>
                                 </div>
 
-                                {/* Commented out Check Challenge button - now clicking anywhere on card navigates */}
                                 {/* 
                                 <div className="absolute bottom-0 left-0 w-full h-[46px] rounded-b-[18px] bg-[linear-gradient(180deg,rgba(158,173,247,1)_0%,rgba(113,106,231,1)_100%)] flex items-center justify-center">
                                     <button

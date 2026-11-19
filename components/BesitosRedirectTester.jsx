@@ -18,7 +18,6 @@ export default function BesitosRedirectTester() {
         setResult(null);
 
         try {
-            console.log('🧪 Testing redirect resolution for:', testUrl);
 
             const resolvedUrl = await resolveBesitosRedirect(testUrl);
 
@@ -29,7 +28,6 @@ export default function BesitosRedirectTester() {
                 isStoreUrl: isStoreUrl(resolvedUrl)
             });
 
-            console.log('✅ Test completed:', resolvedUrl);
 
         } catch (error) {
             console.error('❌ Test failed:', error);

@@ -2,35 +2,6 @@
 import React, { useState } from "react";
 
 export default function OTPPage() {
-  // OTP functionality commented out
-  // const [otpValues, setOtpValues] = useState(["", "", "", ""]);
-
-  // const handleOtpChange = (index, value) => {
-  //   if (value.length <= 1 && /^\d*$/.test(value)) {
-  //     const newOtpValues = [...otpValues];
-  //     newOtpValues[index] = value;
-  //     setOtpValues(newOtpValues);
-
-  //     // Auto-focus next input
-  //     if (value && index < 3) {
-  //       const nextInput = document.getElementById(`otp-${index + 1}`);
-  //       if (nextInput) nextInput.focus();
-  //     }
-  //   }
-  // };
-
-  // const handleKeyDown = (index, e) => {
-  //   if (e.key === "Backspace" && !otpValues[index] && index > 0) {
-  //     const prevInput = document.getElementById(`otp-${index - 1}`);
-  //     if (prevInput) prevInput.focus();
-  //   }
-  // };
-
-  // const handleVerify = () => {
-  //   const otpCode = otpValues.join("");
-  //   console.log("OTP Code:", otpCode);
-  //   // Add verification logic here
-  // };
 
   return (
     <div className="bg-[#272052] w-screen min-h-screen flex flex-col relative overflow-hidden">

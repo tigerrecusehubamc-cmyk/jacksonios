@@ -8,7 +8,7 @@ const GameItemCard = ({
     onClick,
     isEmpty = false
 }) => {
-    // Get user ID from localStorage - with better fallback logic
+    // Get the user ID from local storage.
     const getUserId = () => {
         try {
             const userData = localStorage.getItem('user');
@@ -121,7 +121,7 @@ const GameItemCard = ({
         return numValue.toLocaleString();
     };
 
-    // Coins: prefer API rewards (unchanged). XP: total from tasks (getTotalPromisedPoints)
+    // Use API coins and total task XP.
     const rawCoins = game.rewards?.coins ?? game.rewards?.gold ?? game.amount ?? game.score ?? 0;
     const coinsNum = typeof rawCoins === 'number' ? rawCoins : (typeof rawCoins === 'string' ? parseFloat(String(rawCoins).replace(/[$,]/g, '')) || 0 : 0);
     const displayCoins = Number.isFinite(coinsNum) ? (coinsNum === Math.round(coinsNum) ? String(Math.round(coinsNum)) : (Math.round(coinsNum * 100) / 100).toString()) : "0";

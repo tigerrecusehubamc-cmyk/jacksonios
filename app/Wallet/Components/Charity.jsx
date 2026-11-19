@@ -76,7 +76,7 @@ export const Charity = ({ isOpen, onClose, methods, fundingSources, token }) => 
         setShowAllCharities(false);
     };
 
-    // ✅ FIX: Scroll to button when keyboard opens (mobile)
+    // Keep the button visible when the keyboard opens.
     const handleInputFocus = () => {
         setTimeout(() => {
             if (submitButtonRef.current) {
@@ -134,7 +134,7 @@ export const Charity = ({ isOpen, onClose, methods, fundingSources, token }) => 
     }, [isOpen, onClose]);
 
     const handleSubmitDonation = async () => {
-        // CRITICAL FIX: Prevent double submission
+        // Prevent duplicate submission.
         if (isSubmitting) {
             return;
         }

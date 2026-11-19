@@ -1,7 +1,7 @@
 "use client";
 import React, { useState } from "react";
 import { useRouter } from "next/navigation";
-import { forgotPassword } from "@/lib/api"; // <-- IMPORT THE NEW FUNCTION
+import { forgotPassword } from "@/lib/api";
 
 export const ForgotPassword = () => {
   const [email, setEmail] = useState("");

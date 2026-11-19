@@ -31,16 +31,13 @@ const Homepage = () => {
   } = useHomepageData(token, user);
 
   // Fetch and manage notifications
-  const { currentNotification, dismiss, loading: notificationsLoading, error: notificationsError } = useNotifications(token);
+  const { currentNotification, dismiss, error: notificationsError } = useNotifications(token);
 
-  // Debug logging
   React.useEffect(() => {
     if (notificationsError) {
       console.error("🔔 [Homepage] Notification error:", notificationsError);
     }
-    if (currentNotification) {
-    }
-  }, [currentNotification, notificationsError, notificationsLoading]);
+  }, [notificationsError]);
 
   return (
     <div

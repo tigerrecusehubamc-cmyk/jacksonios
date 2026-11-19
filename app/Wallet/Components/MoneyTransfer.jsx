@@ -72,7 +72,7 @@ export const MoneyTransfer = ({ isOpen, onClose, methods, fundingSources, token 
         }));
     };
 
-    // ✅ FIX: Better keyboard handling - ensure button stays visible with 3x more scroll
+    // Keep the action button visible when the keyboard opens.
     const handleInputFocus = () => {
         // Use multiple timeouts to handle different keyboard animation speeds
         setTimeout(() => {
@@ -120,7 +120,7 @@ export const MoneyTransfer = ({ isOpen, onClose, methods, fundingSources, token 
 
 
     const handleSubmitPayout = async () => {
-        // CRITICAL FIX: Prevent double submission
+        // Prevent duplicate submission.
         if (isSubmitting) {
             return;
         }

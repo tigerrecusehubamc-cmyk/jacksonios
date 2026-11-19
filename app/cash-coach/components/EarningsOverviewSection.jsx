@@ -83,7 +83,6 @@ export const EarningsOverviewSection = () => {
 
     return (
         <section className="flex flex-col items-start gap-3 self-stretch w-full max-w-[390px] mx-auto">
-            {/* Removed App Version and Cash Coach title - now in PageHeader */}
             <div className="flex w-full items-start justify-center gap-3">
                 {earningsData.slice(0, 2).map(renderCard)}
             </div>

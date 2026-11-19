@@ -3,12 +3,8 @@ import React, { useState } from "react";
 
 export default function PhoneLoginPage() {
   const [phoneNumber, setPhoneNumber] = useState("");
-  // const [countryCode, setCountryCode] = useState("+33");
 
   const handleProceed = () => {
-    // OTP functionality commented out
-    // console.log("Proceeding with phone number:", countryCode + phoneNumber);
-    console.log("Phone number entered:", phoneNumber);
   };
 
   const handlePhoneChange = (e) => {

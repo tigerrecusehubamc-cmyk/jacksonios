@@ -173,12 +173,12 @@ export const GameListSection = ({ searchQuery = "", showSearch = false }) => {
       // and refresh in background automatically
       dispatch(fetchUserData({ userId, token }));
 
-      // Fetch Bitlabs AI downloaded games
+      // Fetch BitLabs downloaded games
       dispatch(fetchBitlabsAIDownloadedGames({ userId, token }));
     }
   }, [dispatch, isClient, token]);
 
-  // Main fix: Listen to game download event - refetch without full refresh
+  // Refetch games when a download event fires.
   useGameDownloadedRefetch((event) => {
     const userId = getUserId();
     if (userId && userDataStatus !== 'loading') {
@@ -220,7 +220,7 @@ export const GameListSection = ({ searchQuery = "", showSearch = false }) => {
       }, 2000); // Retry after 2 seconds
     }
 
-    // Retry Bitlabs AI data if failed
+    // Retry BitLabs data if failed
     if (bitlabsAIDownloadedGamesStatus === "failed" && !refreshingRef.current && userId) {
       setTimeout(() => {
         dispatch(fetchBitlabsAIDownloadedGames({ userId, token }));
@@ -229,14 +229,14 @@ export const GameListSection = ({ searchQuery = "", showSearch = false }) => {
   }, [userDataStatus, bitlabsAIDownloadedGamesStatus, dispatch]);
 
 
-  // Combine Besitos and Bitlabs AI downloaded games — exclude stub/empty entries so we don't show a default "(Game)" when no real data came from Bitlab/Besitos
+  // Combine Besitos and BitLabs downloaded games — exclude stub/empty entries so we don't show a default "(Game)" when no real data came from Bitlab/Besitos
   const hasValidName = (g) =>
     g && typeof g === "object" && (g.title || g.name || g.product_name || g.anchor || g.details?.name);
   const besitosGames = (inProgressGames && Array.isArray(inProgressGames) ? inProgressGames : []).filter(hasValidName);
   const bitlabsAIGames = (bitlabsAIDownloadedGames && Array.isArray(bitlabsAIDownloadedGames) ? bitlabsAIDownloadedGames : []).filter(hasValidName);
   const allDownloadedGames = [...besitosGames, ...bitlabsAIGames];
 
-  // Re-map with safety check for both data sources (Besitos + BitLabs AI)
+  // Re-map with safety check for both data sources (Besitos + BitLabs)
   // Use same id/image mapping as UI sections so redirect and images work for all downloaded games
   const downloadedGames = allDownloadedGames.map((game) => {
     const goalsList = game.goals || [];
@@ -263,7 +263,7 @@ export const GameListSection = ({ searchQuery = "", showSearch = false }) => {
 
     // Provider id for game details page / get-game-by-id (same as UI sections)
     const providerId = game.gameId || game.details?.id || game.id;
-    // Image fallbacks for both Besitos and BitLabs AI (icon, creatives, details, etc.)
+    // Image fallbacks for both Besitos and BitLabs (icon, creatives, details, etc.)
     const cardImage =
       game.square_image ||
       game.large_image ||
@@ -313,7 +313,7 @@ export const GameListSection = ({ searchQuery = "", showSearch = false }) => {
       dispatch({ type: 'games/clearCurrentGameDetails' });
 
       const fullData = game.fullData;
-      // Ensure details page can recognize BitLabs AI for images/goals when loading from localStorage
+      // Ensure details page can recognize BitLabs for images/goals when loading from localStorage
       const toStore =
         fullData.source === 'bitlabs_ai' && !fullData.sdkProvider
           ? { ...fullData, sdkProvider: 'bitlab' }
@@ -357,7 +357,6 @@ export const GameListSection = ({ searchQuery = "", showSearch = false }) => {
         </div>
 
         <div className="flex flex-col w-full items-start gap-2.5 px-0 py-2.5 relative flex-[0_0_auto] overflow-y-scroll">
-          {/* REMOVED: Loading state for better Android UX - show content immediately */}
           {userDataStatus === "failed" ? (
             <div className="text-red-400 text-center py-4 w-full">
               <p>Failed to load games</p>

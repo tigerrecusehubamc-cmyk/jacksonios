@@ -1,6 +1,5 @@
 "use client";
 import React, { useEffect, useRef, useState, useMemo, useCallback } from "react";
-// import { getDailyActivityStats } from "@/lib/api"; // commented — /api/streak/status now provides currentStreak
 
 /**
  * ProgressSection Component
@@ -25,8 +24,6 @@ export const ProgressSection = ({
     onRefresh = () => { }
 }) => {
     const scrollContainerRef = useRef(null);
-    // const [activityStats, setActivityStats] = useState(null); // commented — using streakData.currentStreak from /api/streak/status
-    // const [activityLoading, setActivityLoading] = useState(false); // commented
     const hasScrolledRef = useRef(false);
 
     // currentStreak comes directly from /api/streak/status via Redux
@@ -180,7 +177,7 @@ export const ProgressSection = ({
         return days;
     }, [streakTree]);
 
-    // Preload images for faster display - optimized with link preload and early loading
+    // Preload images for faster display.
     useEffect(() => {
         // Add link preload tags for critical images (browser-level preloading)
         const imageUrls = [
@@ -223,9 +220,6 @@ export const ProgressSection = ({
         };
     }, []);
 
-    // commented — /api/streak/status already returns currentStreak, no need for separate activity stats call
-    // useEffect(() => { fetchActivityStats(); }, []);
-
     // Auto-scroll to bottom of screen once when navigating to /win-streak
     useEffect(() => {
         if (scrollContainerRef.current && !hasScrolledRef.current) {
@@ -251,12 +245,10 @@ export const ProgressSection = ({
         }
     }, []); // Run once on mount only
 
-    // Decorative images removed - only small icons next to each day number will be shown
 
     // Path images (vines) - connected seamlessly to make one long vertical image
     // Each image is scaled to width 85px, with height auto
     // Overlapping significantly (100px spacing) to ensure seamless connection and hide seams
-    // Added extra images at the top to accommodate circle 30
     // Memoized for performance - static data doesn't need recalculation
     const pathImages = useMemo(() => {
         const images = [];
@@ -342,7 +334,6 @@ export const ProgressSection = ({
                     }}
                 ></div> */}
 
-                {/* Decorative Images Removed - Only small icons next to day numbers are shown */}
 
                 {/* All 30 Circles (Day 1-30) - Generated from API data */}
                 {allDays.map((dayData) => (
@@ -388,7 +379,7 @@ export const ProgressSection = ({
                                             decoding="async"
                                             fetchPriority="high"
                                         />
-                                        {/* Treasure box overlay on the leaf - better proportioned - increased size */}
+                                        {/* Treasure box overlay. */}
                                         <img
                                             className="absolute -top-6 left-1  w-[138px] h-[120px] object-contain transition-transform duration-300 group-hover:scale-110 drop-shadow-md z-10"
                                             src="/treasure.png"

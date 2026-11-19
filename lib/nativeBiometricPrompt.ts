@@ -10,7 +10,7 @@
  * - Security: https://source.android.com/docs/security/features/biometric
  * 
  * Security Levels:
- * - BIOMETRIC_STRONG (Class 3): Hardware-backed, anti-spoofing, TEE ✅
+ * - BIOMETRIC_STRONG (Class 3): Hardware-backed, anti-spoofing, TEE.
  * - BIOMETRIC_WEAK (Class 2): Software-based
  * - DEVICE_CREDENTIAL (Class 1): PIN/Pattern/Password
  * 
@@ -187,7 +187,7 @@ const NativeBiometricPrompt = registerPlugin<NativeBiometricPromptPlugin>(
 export default NativeBiometricPrompt;
 
 // ============================================================================
-// HELPER FUNCTIONS WITH EXTENSIVE LOGGING
+// Helper functions
 // ============================================================================
 
 /**
@@ -199,28 +199,18 @@ export default NativeBiometricPrompt;
  * @example
  * ```typescript
  * const result = await checkNativeBiometric();
- * if (result.isAvailable) {
- *   console.log('Biometric available:', result.biometryTypeName);
- *   console.log('Security level:', result.securityLevel);
- * }
+ * // result: { isAvailable, biometryTypeName, securityLevel, ... }
  * ```
  */
 export async function checkNativeBiometric(): Promise<BiometricAvailabilityResult> {
-  console.log("╔════════════════════════════════════════════════════════════╗");
-  console.log("║  🔍 [NATIVE-BIOMETRIC] checkNativeBiometric() called       ║");
-  console.log("╚════════════════════════════════════════════════════════════╝");
   
   try {
     // Check if we're on a native platform
     const isNative = Capacitor.isNativePlatform();
     const platform = Capacitor.getPlatform();
     
-    console.log("📱 [NATIVE-BIOMETRIC] Platform Info:");
-    console.log("   • Platform:", platform);
-    console.log("   • Is Native:", isNative);
     
     if (!isNative) {
-      console.log("⚠️ [NATIVE-BIOMETRIC] Not on native platform - biometric unavailable");
       return {
         isAvailable: false,
         biometryType: 0,
@@ -232,7 +222,6 @@ export async function checkNativeBiometric(): Promise<BiometricAvailabilityResul
     }
     
     if (platform !== "android") {
-      console.log("⚠️ [NATIVE-BIOMETRIC] Not on Android - using fallback");
       return {
         isAvailable: false,
         biometryType: 0,
@@ -243,38 +232,8 @@ export async function checkNativeBiometric(): Promise<BiometricAvailabilityResul
       };
     }
     
-    console.log("🔍 [NATIVE-BIOMETRIC] Calling native isAvailable()...");
-    const startTime = Date.now();
-    
     const result = await NativeBiometricPrompt.isAvailable();
-    
-    const duration = Date.now() - startTime;
-    console.log(`✅ [NATIVE-BIOMETRIC] isAvailable() completed in ${duration}ms`);
-    
-    console.log("📊 [NATIVE-BIOMETRIC] Result:");
-    console.log("   • Is Available:", result.isAvailable);
-    console.log("   • Biometry Type:", result.biometryType, `(${result.biometryTypeName})`);
-    console.log("   • Error Code:", result.errorCode);
-    console.log("   • Message:", result.message);
-    console.log("   • Security Level:", result.securityLevel);
-    console.log("   • Security Class:", result.securityClass);
-    console.log("   • Hardware TEE:", result.hardwareTEE);
-    
-    if (result.androidVersion) {
-      console.log("📱 [NATIVE-BIOMETRIC] Device Info:");
-      console.log("   • Android Version:", result.androidVersion, `(${result.androidRelease})`);
-      console.log("   • Device:", result.manufacturer, result.deviceModel);
-      console.log("   • Security Patch:", result.securityPatch);
-    }
-    
-    if (result.canEnroll) {
-      console.log("💡 [NATIVE-BIOMETRIC] User can enroll biometrics in Settings");
-    }
-    
-    if (result.temporarilyUnavailable) {
-      console.log("⏳ [NATIVE-BIOMETRIC] Hardware temporarily unavailable");
-    }
-    
+
     return result;
     
   } catch (error) {
@@ -311,21 +270,12 @@ export async function checkNativeBiometric(): Promise<BiometricAvailabilityResul
  *   negativeButtonText: "Cancel"
  * });
  * 
- * if (result.success) {
- *   console.log('Authentication successful!');
- *   console.log('Auth type:', result.authType);
- *   console.log('Security:', result.securityLevel);
- * } else {
- *   console.log('Authentication failed:', result.errorType);
- * }
+ * // result: { success, authType, securityLevel } or { success: false, errorType }
  * ```
  */
 export async function verifyWithNativeBiometric(
   options?: BiometricVerifyOptions
 ): Promise<BiometricVerifyResult> {
-  console.log("╔════════════════════════════════════════════════════════════╗");
-  console.log("║  🔐 [NATIVE-BIOMETRIC] verifyWithNativeBiometric() called  ║");
-  console.log("╚════════════════════════════════════════════════════════════╝");
   
   const config = {
     title: options?.title || "Face Verification",
@@ -334,24 +284,14 @@ export async function verifyWithNativeBiometric(
     negativeButtonText: options?.negativeButtonText || "Cancel",
   };
   
-  console.log("📋 [NATIVE-BIOMETRIC] Prompt Configuration:");
-  console.log("   • Title:", config.title);
-  console.log("   • Subtitle:", config.subtitle);
-  console.log("   • Description:", config.description);
-  console.log("   • Negative Button:", config.negativeButtonText);
-  console.log("   • Security Level: BIOMETRIC_STRONG (Class 3 / TEE)");
   
   try {
     // Check if we're on a native platform
     const isNative = Capacitor.isNativePlatform();
     const platform = Capacitor.getPlatform();
     
-    console.log("📱 [NATIVE-BIOMETRIC] Platform Check:");
-    console.log("   • Platform:", platform);
-    console.log("   • Is Native:", isNative);
     
     if (!isNative) {
-      console.log("⚠️ [NATIVE-BIOMETRIC] Not on native platform");
       return {
         success: false,
         errorCode: -1,
@@ -361,7 +301,6 @@ export async function verifyWithNativeBiometric(
     }
     
     if (platform !== "android") {
-      console.log("⚠️ [NATIVE-BIOMETRIC] Not on Android");
       return {
         success: false,
         errorCode: -2,
@@ -370,55 +309,9 @@ export async function verifyWithNativeBiometric(
       };
     }
     
-    console.log("🚀 [NATIVE-BIOMETRIC] Calling native verifyIdentity()...");
-    console.log("═══════════════════════════════════════════════════════════════");
-    console.log("   📱 Biometric prompt should appear on device now...");
-    console.log("   ⏳ Waiting for user authentication...");
-    
-    const startTime = Date.now();
     
     const result = await NativeBiometricPrompt.verifyIdentity(config);
-    
-    const duration = Date.now() - startTime;
-    console.log("═══════════════════════════════════════════════════════════════");
-    console.log(`✅ [NATIVE-BIOMETRIC] verifyIdentity() completed in ${duration}ms`);
-    
-    if (result.success) {
-      console.log("╔════════════════════════════════════════════════════════════╗");
-      console.log("║  ✅ [NATIVE-BIOMETRIC] AUTHENTICATION SUCCESSFUL!          ║");
-      console.log("╚════════════════════════════════════════════════════════════╝");
-      console.log("   • Auth Type:", result.authType);
-      console.log("   • Auth Type Code:", result.authTypeCode);
-      console.log("   • Description:", result.authTypeDescription);
-      console.log("   • Security Level:", result.securityLevel);
-      console.log("   • Security Class:", result.securityClass);
-      console.log("   • Hardware TEE:", result.hardwareTEE);
-      console.log("   • Timestamp:", new Date(result.timestamp || 0).toISOString());
-    } else {
-      console.log("╔════════════════════════════════════════════════════════════╗");
-      console.log("║  ❌ [NATIVE-BIOMETRIC] AUTHENTICATION FAILED               ║");
-      console.log("╚════════════════════════════════════════════════════════════╝");
-      console.log("   • Error Code:", result.errorCode);
-      console.log("   • Error Type:", result.errorType);
-      console.log("   • Error Message:", result.errorMessage);
-      console.log("   • Is User Canceled:", result.isUserCanceled);
-      console.log("   • Is Lockout:", result.isLockout);
-      console.log("   • Is Lockout Permanent:", result.isLockoutPermanent);
-      
-      if (result.isUserCanceled) {
-        console.log("   💡 User chose to cancel - this is not an error");
-      }
-      
-      if (result.isLockout) {
-        console.log("   ⚠️ Device is in lockout state due to too many failed attempts");
-        if (result.isLockoutPermanent) {
-          console.log("   ⚠️ PERMANENT lockout - user must unlock device with PIN/Pattern/Password");
-        } else {
-          console.log("   ⚠️ TEMPORARY lockout - wait 30 seconds and try again");
-        }
-      }
-    }
-    
+
     return result;
     
   } catch (error) {

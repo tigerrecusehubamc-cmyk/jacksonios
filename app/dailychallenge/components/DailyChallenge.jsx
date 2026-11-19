@@ -451,7 +451,6 @@ export const DailyChallenge = () => {
                 App Version: V0.0.1
             </div>
 
-            {/* Removed status bar */}
 
             <header className="flex flex-col w-full max-w-[375px] items-start gap-2 px-5 py-3 mt-[36px]">
                 <nav className="items-center gap-4 self-stretch w-full rounded-[32px] flex relative flex-[0_0_auto]">
@@ -567,7 +566,7 @@ export const DailyChallenge = () => {
             ))} */}
 
             {coinBadges.map((badge, index) => {
-                // Hide text if it's "40", "50", "90", or "100" as requested by user
+                // Hide placeholder values 40, 50, 90 and 100.
                 // These are the numbers that appear below the chest icons in light color
                 const shouldHideText = badge.value === "40" || badge.value === "50" || badge.value === "90" || badge.value === "100";
 
@@ -578,39 +577,7 @@ export const DailyChallenge = () => {
                 if (shouldHideBadge) {
                     return null;
                 }
-
-                // return (
-                //     <div
-                //         key={index}
-                //         className="absolute w-[8.54%] h-[3.63%] top-[24.63%] opacity-50"
-                //         style={{ left: badge.left }}
-                //     >
-                //         <div className="absolute w-[30px] h-[29px] top-0 left-0 flex">
-                //             <div
-                //                 className="flex-1 w-[30.03px] bg-[100%_100%]"
-                //                 style={{ backgroundImage: `url(${badge.bgImage})` }}
-                //             >
-                //                 <div className="relative w-[50.00%] h-[46.43%] top-[27.62%] left-[25.00%] overflow-hidden">
-                //                     <img
-                //                         className="absolute w-full h-full top-[-477406.21%] left-[99394.81%]"
-                //                         alt="Coin icon"
-                //                         src="/img/vector.png"
-                //                     />
-                //                 </div>
-                //             </div>
-                //         </div>
-                //         {/* Hide numbers 40, 50, 90, and 100 that appear below chest icons */}
-                //         {!shouldHideText && (
-                //             <div className="absolute w-[59.33%] h-[74.01%] top-[13.72%] left-[19.56%] [font-family:'Poppins',Helvetica] font-semibold text-[#815c23] text-[14.9px] tracking-[0.02px] leading-[normal]">
-                //                 {badge.value}
-                //             </div>
-                //         )}
-                //     </div>
-                // );
             })}
-
-
-
 
             {/* Already Completed Modal */}
             {showCompletedModal && (

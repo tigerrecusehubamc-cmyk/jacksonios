@@ -90,7 +90,6 @@ const WatchAdCard = ({
     useEffect(() => {
         if (lastReward && !isWatchingAd && claimedRewardRef.current !== lastReward) {
             claimedRewardRef.current = lastReward;
-            console.log('[WatchAdCard] 💰 Processing lastReward from hook:', lastReward);
 
             // Call the claim API to process the reward
             claimAdReward(lastReward);
@@ -125,7 +124,6 @@ const WatchAdCard = ({
                 throw new Error('Authentication required. Please log in.');
             }
 
-            console.log('[WatchAdCard] 📤 Claiming reward via API:', rewardData);
 
             const response = await fetch(`${BASE_URL}/api/account-overview/ad-reward/claim`, {
                 method: 'POST',
@@ -147,12 +145,10 @@ const WatchAdCard = ({
 
             if (response.ok) {
                 const result = await response.json();
-                console.log('[WatchAdCard] ✅ Reward claimed successfully:', result);
 
                 // Store last watched time
                 const now = Date.now();
                 localStorage.setItem('lastBoosterAdWatched', now.toString());
-                console.log('[WatchAdCard] 💾 Stored last watched time:', new Date(now).toISOString());
 
                 // Use message from API response
                 setSuccessMessage(result.message || 'Reward claimed successfully!');
@@ -161,11 +157,6 @@ const WatchAdCard = ({
                 setIsAdAvailable(false);
                 setCooldownRemaining(cooldownHours * 60);
                 setShowSuccessMessage(true);
-                console.log('[WatchAdCard] 📈 State updated from API response:', {
-                    isAdAvailable: false,
-                    cooldownRemaining: cooldownHours * 60,
-                    showSuccessMessage: true,
-                });
 
                 // Refresh transaction history immediately after reward claim
                 try {
@@ -187,14 +178,12 @@ const WatchAdCard = ({
                         success: true,
                         ...rewardData
                     };
-                    console.log('[WatchAdCard] 📞 Calling onAdComplete callback:', completionData);
                     onAdComplete(completionData);
                 }
 
                 // Hide success message after 3 seconds
                 setTimeout(() => {
                     setShowSuccessMessage(false);
-                    console.log('[WatchAdCard] 📈 State updated: showSuccessMessage=false');
                 }, 3000);
 
             } else {
@@ -304,20 +293,10 @@ const WatchAdCard = ({
      * Integrates with AppLovin MAX SDK and backend API
      */
     const handleAdClick = async (e) => {
-        console.log('[WatchAdCard] 👆 User clicked "Watch Ad" button');
         e.stopPropagation();
         setIsAdActionInProgress(true);
 
         // Check if ad is available (cooldown)
-        console.log('[WatchAdCard] 🔍 Checking ad availability...');
-        console.log('[WatchAdCard] 📋 Availability state:', {
-            isAdAvailable,
-            cooldownRemaining,
-            isWatchingAd,
-            isShowingAd,
-            isAdReady,
-            isInitialized,
-        });
 
         if (!isAdAvailable) {
             const errorMsg = 'Ad is not available yet. Please wait for cooldown to expire.';
@@ -336,17 +315,14 @@ const WatchAdCard = ({
 
         // Custom onClick handler
         if (onClick) {
-            console.log('[WatchAdCard] 📞 Calling custom onClick handler...');
             onClick(e);
         }
 
         setError(null);
         clearAdError();
-        console.log('[WatchAdCard] 📈 State updated: error cleared');
 
         try {
             // Check if SDK is initialized
-            console.log('[WatchAdCard] 🔍 Checking SDK initialization...');
             if (!isInitialized) {
                 const errorMsg = 'Ad system is initializing. Please wait a moment and try again.';
                 console.warn('[WatchAdCard] ⚠️ SDK not initialized:', errorMsg);
@@ -357,36 +333,23 @@ const WatchAdCard = ({
             }
 
             // Check if ad is ready, if not try to load it
-            console.log('[WatchAdCard] 🔍 Checking ad ready state...');
             if (!isAdReady) {
                 // Don't show a red "error" banner while loading; the spinner overlay handles UX.
-                console.log('[WatchAdCard] ⚠️ Ad not ready, loading...');
                 setError(null);
 
                 // Try to load ad
-                console.log('[WatchAdCard] 📥 Calling loadAd()...');
                 const loadSuccess = await loadAd();
-                console.log('[WatchAdCard] 📊 Load result:', loadSuccess);
                 if (!loadSuccess) {
                     throw new Error('Failed to load ad. Please try again.');
                 }
-                console.log('[WatchAdCard] ✅ Ad loaded successfully');
             } else {
-                console.log('[WatchAdCard] ✅ Ad is ready to show');
             }
 
             // Show the ad using AppLovin MAX SDK
             // The mock overlay will be shown automatically via useEffect when isShowingAd becomes true
-            console.log('[WatchAdCard] 🎬 Calling showAd()...');
             const reward = await showAd({
                 onReward: (rewardData) => {
                     // Reward callback - handled by useEffect watching lastReward
-                    console.log('[WatchAdCard] 💰 Reward received in callback:', rewardData);
-                    console.log('[WatchAdCard] 📊 Reward details:', {
-                        coins: rewardData?.coins,
-                        xp: rewardData?.xp,
-                        success: rewardData?.success,
-                    });
                 },
                 onError: (errorMsg) => {
                     console.error('[WatchAdCard] ❌ Error in showAd callback:', errorMsg);
@@ -396,30 +359,21 @@ const WatchAdCard = ({
                     if (isWeb) setShowMockAd(false);
                     setIsWatchingAd(false);
                     setIsAdActionInProgress(false);
-                    console.log('[WatchAdCard] 📈 State updated: mock ad closed, isWatchingAd=false');
                 }
             });
 
-            console.log('[WatchAdCard] 📊 showAd() returned:', reward);
 
             // If reward is returned directly (not via callback), process it
             if (reward) {
-                console.log('[WatchAdCard] 💰 Processing reward:', reward);
 
                 // Store last watched time
                 const now = Date.now();
                 localStorage.setItem('lastBoosterAdWatched', now.toString());
-                console.log('[WatchAdCard] 💾 Stored last watched time:', new Date(now).toISOString());
 
                 // Update state
                 setIsAdAvailable(false);
                 setCooldownRemaining(cooldownHours * 60);
                 setShowSuccessMessage(true);
-                console.log('[WatchAdCard] 📈 State updated:', {
-                    isAdAvailable: false,
-                    cooldownRemaining: cooldownHours * 60,
-                    showSuccessMessage: true,
-                });
 
                 // Refresh transaction history immediately after reward claim
                 try {
@@ -442,19 +396,16 @@ const WatchAdCard = ({
                         success: true,
                         ...reward
                     };
-                    console.log('[WatchAdCard] 📞 Calling onAdComplete callback:', completionData);
                     onAdComplete(completionData);
                 }
 
                 // Hide success message after 3 seconds
                 setTimeout(() => {
                     setShowSuccessMessage(false);
-                    console.log('[WatchAdCard] 📈 State updated: showSuccessMessage=false');
                 }, 3000);
 
                 // Stop showing loading UI after the ad flow completes
                 setIsAdActionInProgress(false);
-                console.log('[WatchAdCard] ✅ Ad watch process complete');
             } else {
                 console.warn('[WatchAdCard] ⚠️ No reward returned from showAd()');
                 // If the ad was closed / no reward, stop loading UI
@@ -471,14 +422,12 @@ const WatchAdCard = ({
                 name: error?.name,
             });
             setError(errorMsg);
-            console.log('[WatchAdCard] 📈 State updated: error set');
 
             // Clear error after 5 seconds
             setTimeout(() => {
                 setError(null);
                 clearAdError();
                 setIsAdActionInProgress(false);
-                console.log('[WatchAdCard] 📈 State updated: error cleared');
             }, 5000);
         }
     };

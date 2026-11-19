@@ -164,7 +164,7 @@ export const DailyRewardsSection = ({ weekData, isCurrentWeek, isFutureWeek, onC
             let isMissed = false;
             let isLocked = false;
 
-            // ✅ CHECK ACTIVE FLAG FIRST - If day is inactive, force locked status
+            // Force locked status for inactive days.
             if (dayData.active === false) {
                 effectiveStatus = 'locked';
                 isLocked = true;
@@ -229,7 +229,7 @@ export const DailyRewardsSection = ({ weekData, isCurrentWeek, isFutureWeek, onC
                         effectiveStatus = dayData.status; // Use API status
                     }
                 }
-                // AC2: Current day should show "CLAIM NOW" only if user logs in
+                // Show "CLAIM NOW" only after the user logs in.
                 // Use API's todayDayNumber as primary check, fallback to date comparison
                 else if ((isTodayByAPI || isToday) && dayData.status === 'claimable') {
                     effectiveStatus = 'claimable'; // Show "CLAIM NOW"
@@ -477,7 +477,7 @@ export const DailyRewardsSection = ({ weekData, isCurrentWeek, isFutureWeek, onC
 
                 const rewardData = weekData?.days?.find(day => day.dayNumber === dayNumber);
 
-                // ✅ CHECK IF DAY IS INACTIVE
+                // Check whether the day is inactive.
                 if (rewardData && rewardData.active === false) {
                     setError("This reward is currently unavailable. Please contact support.");
                     return;
@@ -801,7 +801,6 @@ export const DailyRewardsSection = ({ weekData, isCurrentWeek, isFutureWeek, onC
                                 </div> */}
                             </div>
 
-                            {/* Better looking arrow */}
                             <div className="flex items-center justify-center flex-shrink-0">
                                 <svg className="w-16 h-8 text-white" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                                     <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M17 8l4 4m0 0l-4 4m4-4H3" />

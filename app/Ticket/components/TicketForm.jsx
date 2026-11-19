@@ -129,30 +129,6 @@ export const RaiseATicket = () => {
     }, [dispatch, token]);
 
     // ============================================================================
-    // API FUNCTIONS - COMMENTED OUT TO USE REDUX STORE INSTEAD
-    // ============================================================================
-    // const loadUserGames = async () => {
-    //     try {
-    //         setLoadingGames(true);
-    //         const token = localStorage.getItem('authToken');
-    //         if (!token) {
-    //             setErrors({ auth: "Please log in to raise a ticket" });
-    //             return;
-    //         }
-
-    //         const response = await getUserGamesList(token);
-    //         if (response && response.games) {
-    //             setGameOptions(response.games);
-    //         }
-    //     } catch (error) {
-    //         console.error("Failed to load games:", error);
-    //         setErrors({ games: "Failed to load games. Please try again." });
-    //     } finally {
-    //         setLoadingGames(false);
-    //     }
-    // };
-
-    // ============================================================================
     // NAVIGATION HANDLERS
     // ============================================================================
     const handleGoBack = () => {
@@ -288,7 +264,7 @@ export const RaiseATicket = () => {
                 return;
             }
 
-            // Optimized ticket data preparation
+            // Prepare ticket data.
             const ticketData = {
                 gameId: selectedGame,
                 description: description.trim(),

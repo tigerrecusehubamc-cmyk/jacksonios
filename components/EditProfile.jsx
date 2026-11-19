@@ -11,7 +11,6 @@ export const EditProfile = () => {
   const { token } = useAuth();
   const dispatch = useDispatch();
   const { details: profile, detailsStatus: profileStatus } = useSelector((state) => state.profile);
-  console.log(profile)
   const [formData, setFormData] = useState({
     firstName: "",
     lastName: "",

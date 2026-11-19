@@ -17,16 +17,6 @@ function BlockedContent() {
     if (messageParam) setMessage(decodeURIComponent(messageParam));
   }, [searchParams]);
 
-  // COMMENTED OUT - User must disable VPN to use app
-  // const handleTryAgain = () => {
-  //   try {
-  //     localStorage.setItem("vpn_blocked", "false");
-  //     localStorage.setItem("vpn_blocked_recent", "false");
-  //     localStorage.removeItem("vpn_reason");
-  //     localStorage.removeItem("vpn_message");
-  //   } catch (e) {}
-  //   router.replace("/welcome");
-  // };
 
   const getIcon = () => {
     if (reason === "vpn_detected") return "🔒";

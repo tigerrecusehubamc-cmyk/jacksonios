@@ -17,7 +17,7 @@ import { SessionStatus } from "./components/SessionStatus";
 import { LoadingOverlay } from "@/components/AndroidOptimizedLoader";
 import { normalizeGameImages, normalizeGameTitle, normalizeGameDescription, normalizeGameGoals, normalizeGameUrl, normalizeGameAmount, getSdkProvider, getTotalPromisedPoints } from "@/lib/gameDataNormalizer";
 
-// Optimized Image Component for Android - using normalizer for both besitos and bitlab
+// Android image component using the shared game normalizer.
 const OptimizedGameImage = ({ game, isLoaded, onLoad, onError, className }) => {
     // Use normalizer to get images for both besitos and bitlab
     const images = normalizeGameImages(game);
@@ -304,7 +304,7 @@ function GameDetailsContent() {
                 ...rawGame,
                 ...rawGame.gameDetails,
                 // Use normalized values first (highest priority - handles both besitos and bitlab)
-                // Keep root-level properties that might be important
+                // Preserve root-level properties.
                 _id: rawGame._id,
                 gameId: rawGame.gameId || rawData.id || rawGame.gameDetails?.id,
                 title: normalizedTitle,
@@ -669,7 +669,7 @@ function GameDetailsContent() {
                 throw new Error(transferResult.error || 'Failed to transfer earnings');
             }
 
-            // Note: Backend now handles session state tracking via batch claims
+            // The backend tracks session state via batch claims
             // No need for separate claimSessionRewards call
 
             // Update local state - only mark as fully claimed if claiming all rewards

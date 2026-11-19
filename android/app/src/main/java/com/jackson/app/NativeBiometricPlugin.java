@@ -351,7 +351,7 @@ public class NativeBiometricPlugin extends Plugin {
                             Log.d(TAG, "   • User can retry - prompt stays open");
                             Log.d(TAG, "   • NOT resolving - waiting for success or error");
                             
-                            // Note: Don't resolve here - the prompt stays open for retry
+                            // Don't resolve here - the prompt stays open for retry
                             // This callback is called when biometric doesn't match
                             // The system will allow the user to try again
                         }

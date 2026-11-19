@@ -12,7 +12,6 @@ export default function SurveysPage() {
     };
 
     const handleSurveyClick = (survey) => {
-        console.log('Survey clicked:', survey.title);
         // Directly redirect to clickUrl from survey response
         if (survey.clickUrl) {
             // Open in new tab/window

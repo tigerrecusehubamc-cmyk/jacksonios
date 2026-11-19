@@ -35,22 +35,18 @@ export default function BiometricLoginButton({ onSuccess, onError }) {
         try {
             // Step 1: Check if biometric is available on device
             const availability = await checkBiometricAvailability();
-            console.log("🔍 [LOGIN-BTN] Biometric availability:", availability);
 
             if (!availability.isAvailable) {
-                console.log("⚠️ [LOGIN-BTN] Biometric not available");
                 setBiometryType("none");
                 return;
             }
 
             // Set the biometry type for display
             setBiometryType(availability.biometryTypeName);
-            console.log("✅ [LOGIN-BTN] Biometry type:", availability.biometryTypeName);
 
             // Step 2: Check if user has stored credentials
             const credentialsExist = await hasBiometricCredentials();
             setHasCredentials(credentialsExist);
-            console.log("🔍 [LOGIN-BTN] Has stored credentials:", credentialsExist);
         } catch (error) {
             console.error("❌ [LOGIN-BTN] Error checking availability:", error);
         }
@@ -65,7 +61,6 @@ export default function BiometricLoginButton({ onSuccess, onError }) {
         setIsAuthenticating(true);
 
         try {
-            console.log("🔐 [LOGIN-BTN] Starting biometric login flow...");
 
             // Check if credentials are stored locally
             if (!hasCredentials) {
@@ -82,7 +77,6 @@ export default function BiometricLoginButton({ onSuccess, onError }) {
                 const { value: storedUsername } = await Preferences.get({ key: "biometric_username" });
                 if (storedUsername) {
                     userIdentifier = storedUsername;
-                    console.log("✅ [LOGIN-BTN] Got user identifier from Preferences:", userIdentifier);
                 }
             } catch (e) {
                 console.warn("⚠️ [LOGIN-BTN] Failed to get username from Preferences:", e);
@@ -94,7 +88,6 @@ export default function BiometricLoginButton({ onSuccess, onError }) {
                         const creds = await getCredentials(userIdentifier);
                         if (creds?.success && creds.username) {
                             userIdentifier = creds.username;
-                            console.log("✅ [LOGIN-BTN] Got user identifier from Keychain:", userIdentifier);
                         }
                     } catch (e) {
                         console.warn("⚠️ [LOGIN-BTN] Failed to get credentials from Keychain:", e);
@@ -105,45 +98,22 @@ export default function BiometricLoginButton({ onSuccess, onError }) {
             const { Device } = await import("@capacitor/device");
             const deviceInfo = await Device.getId();
             const deviceId = deviceInfo.identifier || "unknown";
-            console.log("📱 [LOGIN-BTN] Device ID:", deviceId);
 
             // Step 1: Check if user has registered Face ID with backend
             // Try by user identifier first, fallback to device ID if identifier not available
-            // OPTIMIZATION: Defer status check to next tick to prevent frame drops
-            const DEBUG_BIOMETRIC = typeof window !== 'undefined' && (
-                process.env.NODE_ENV === 'development' ||
-                localStorage.getItem('debug_biometric') === 'true'
-            );
 
-            const bioLog = (...args) => {
-                if (DEBUG_BIOMETRIC) console.log(...args);
-            };
 
-            bioLog("🔍 [LOGIN-BTN] Checking biometric registration status...");
 
             let statusResult;
 
-            // OPTIMIZATION: Defer status check to next tick to prevent frame drops
             await new Promise(resolve => setTimeout(resolve, 0));
 
             try {
-                const statusCheckStartTime = Date.now();
-
                 if (userIdentifier) {
                     statusResult = await checkBiometricStatus(userIdentifier);
-                    const duration = Date.now() - statusCheckStartTime;
-                    bioLog(`🔍 [LOGIN-BTN] Status check completed in ${duration}ms`);
-                    if (DEBUG_BIOMETRIC) {
-                        bioLog("🔍 [LOGIN-BTN] Status check result:", JSON.stringify(statusResult, null, 2));
-                    }
                 } else {
                     // Fallback: Check by device ID (backend must support this)
                     statusResult = await checkBiometricStatusByDevice(deviceId);
-                    const duration = Date.now() - statusCheckStartTime;
-                    bioLog(`🔍 [LOGIN-BTN] Status check completed in ${duration}ms`);
-                    if (DEBUG_BIOMETRIC) {
-                        bioLog("🔍 [LOGIN-BTN] Status check result:", JSON.stringify(statusResult, null, 2));
-                    }
                 }
             } catch (error) {
                 console.error("❌ [LOGIN-BTN] Exception during status check:", error.message);
@@ -159,9 +129,7 @@ export default function BiometricLoginButton({ onSuccess, onError }) {
             // Handle API errors (404, HTML responses, etc.)
             // apiRequest returns error objects, not throws exceptions
             if (statusResult.error) {
-                if (DEBUG_BIOMETRIC) {
-                    console.error("❌ [LOGIN-BTN] Status check API error:", statusResult.error);
-                }
+                console.error("❌ [LOGIN-BTN] Status check API error:", statusResult.error);
 
                 // If user not found (404), it means biometric is not registered
                 if (statusResult.error.includes("User not found") || statusResult.status === 404) {
@@ -196,16 +164,8 @@ export default function BiometricLoginButton({ onSuccess, onError }) {
                 (statusResult.data && statusResult.data.isRegistered === true) ||
                 (statusResult.isRegistered === true);
 
-            if (DEBUG_BIOMETRIC) {
-                bioLog("🔍 [LOGIN-BTN] Status check result:", {
-                    success: statusResult.success,
-                    isRegistered: statusResult.isRegistered,
-                    finalIsRegistered: isRegistered
-                });
-            }
-
             if (!isRegistered) {
-                // INDUSTRIAL BEST PRACTICE: Clear error message with action
+                // Show a clear error message with a recovery action.
                 // User must log in first to register Face ID (token required for security)
                 const errorMessage = "Face ID is not registered. Please log in first to register Face ID for faster login next time.";
                 onError?.(errorMessage, {
@@ -217,7 +177,6 @@ export default function BiometricLoginButton({ onSuccess, onError }) {
                 return;
             }
 
-            console.log("✅ [LOGIN-BTN] Face ID is registered, proceeding with biometric authentication...");
 
             // Step 2: Perform biometric authentication on device to get user credentials
             // This also retrieves the username (mobile/email) from secure storage
@@ -229,11 +188,6 @@ export default function BiometricLoginButton({ onSuccess, onError }) {
                 userId: userIdentifier, // Pass the user identifier for multi-account support
             });
 
-            console.log("🔐 [LOGIN-BTN] Authentication result:", {
-                success: authResult.success,
-                hasUsername: !!authResult.username,
-                biometryType: authResult.biometryTypeName,
-            });
 
             if (!authResult.success) {
                 console.error("❌ [LOGIN-BTN] Biometric authentication failed:", authResult.error);
@@ -265,7 +219,6 @@ export default function BiometricLoginButton({ onSuccess, onError }) {
                 return;
             }
 
-            console.log("🌐 [LOGIN-BTN] Calling biometric login endpoint...");
 
             // Step 3: Call backend biometric login endpoint to get fresh token
             const loginData = {
@@ -280,22 +233,11 @@ export default function BiometricLoginButton({ onSuccess, onError }) {
                 loginData.mobile = userIdentifier;
             }
 
-            console.log("🌐 [LOGIN-BTN] Calling biometric login with data:", {
-                ...loginData,
-                deviceId: deviceId.substring(0, 10) + "...", // Log partial deviceId for privacy
-            });
 
             // Step 3: Call backend biometric login endpoint to get fresh token
             // Following official pattern: Backend validates biometric registration and returns fresh JWT
             const loginResult = await biometricLogin(loginData);
 
-            console.log("🌐 [LOGIN-BTN] Biometric login API response:", {
-                success: loginResult.success,
-                hasToken: !!loginResult.token,
-                hasUser: !!loginResult.user,
-                hasError: !!loginResult.error,
-                error: loginResult.error,
-            });
 
             // Handle API errors (404, HTML responses, etc.) - apiRequest returns error objects
             if (loginResult.error || !loginResult.success) {
@@ -378,7 +320,6 @@ export default function BiometricLoginButton({ onSuccess, onError }) {
 
             // Ensure user._id is a string (MongoDB ObjectIds are serialized to strings in JSON, but be defensive)
             if (user && user._id && typeof user._id !== 'string') {
-                console.log("🔄 [LOGIN-BTN] Converting user._id to string:", typeof user._id);
                 user = {
                     ...user,
                     _id: String(user._id)
@@ -409,14 +350,8 @@ export default function BiometricLoginButton({ onSuccess, onError }) {
                 // Don't fail login - user is authenticated, but we can't save credentials
                 console.warn("⚠️ [LOGIN-BTN] User object missing _id - credentials will not be saved");
             } else {
-                console.log("✅ [LOGIN-BTN] User object validated successfully:", {
-                    hasId: !!user._id,
-                    idType: typeof user._id,
-                    userKeys: Object.keys(user).slice(0, 10)
-                });
             }
 
-            console.log("✅ [LOGIN-BTN] Backend biometric login successful, refreshing session...");
 
             // Step 5: Refresh session with fresh token from backend
             const refreshResult = await refreshSession({
@@ -425,7 +360,6 @@ export default function BiometricLoginButton({ onSuccess, onError }) {
             });
 
             if (refreshResult?.ok) {
-                console.log("✅ [LOGIN-BTN] Session restored successfully with fresh token!");
 
                 // Step 6: Save fresh credentials to secure storage for next Face ID login
                 // This ensures credentials are updated with the latest token and user data
@@ -439,7 +373,6 @@ export default function BiometricLoginButton({ onSuccess, onError }) {
                         // Check if biometric is available before saving
                         const availability = await checkBiometricAvailability();
                         if (availability.isAvailable) {
-                            console.log("💾 [LOGIN-BTN] Saving fresh credentials to secure storage...");
 
                             // Get username from user object (mobile or email)
                             const username = user.email || user.mobile || userIdentifier;
@@ -452,7 +385,6 @@ export default function BiometricLoginButton({ onSuccess, onError }) {
                                         ...user,
                                         _id: String(user._id)
                                     };
-                                    console.log("🔄 [LOGIN-BTN] Converted user._id to string for credential storage");
                                 }
 
                                 // Validate user object has required fields before creating payload
@@ -485,7 +417,6 @@ export default function BiometricLoginButton({ onSuccess, onError }) {
                                             });
 
                                             if (credentialResult.success) {
-                                                console.log("✅ [LOGIN-BTN] Fresh credentials saved successfully!");
 
                                                 // Update stored username in Preferences
                                                 try {
@@ -493,14 +424,13 @@ export default function BiometricLoginButton({ onSuccess, onError }) {
                                                         key: "biometric_username",
                                                         value: username
                                                     });
-                                                    console.log("✅ [LOGIN-BTN] Updated biometric username in Preferences");
                                                 } catch (prefError) {
                                                     console.warn("⚠️ [LOGIN-BTN] Failed to update username in Preferences:", prefError);
                                                 }
                                             } else {
                                                 console.warn("⚠️ [LOGIN-BTN] Failed to save fresh credentials to Keystore:", credentialResult.error);
 
-                                                // IMPORTANT: Save username to Preferences even if Keystore save failed
+                                                // Save username to Preferences even if Keystore save failed
                                                 // This is critical because credentials are saved to Preferences backup,
                                                 // and hasBiometricCredentials() checks for username in Preferences
                                                 // Without this, biometric login won't work even though credentials exist in backup
@@ -509,7 +439,6 @@ export default function BiometricLoginButton({ onSuccess, onError }) {
                                                         key: "biometric_username",
                                                         value: username
                                                     });
-                                                    console.log("✅ [LOGIN-BTN] Saved biometric username to Preferences (Keystore save failed, but credentials exist in backup)");
                                                 } catch (prefError) {
                                                     console.warn("⚠️ [LOGIN-BTN] Failed to update username in Preferences:", prefError);
                                                 }
@@ -526,7 +455,6 @@ export default function BiometricLoginButton({ onSuccess, onError }) {
                                 console.warn("⚠️ [LOGIN-BTN] No username available - cannot save credentials");
                             }
                         } else {
-                            console.log("ℹ️ [LOGIN-BTN] Biometric not available - skipping credential save");
                         }
                     } catch (biometricError) {
                         console.error("❌ [LOGIN-BTN] Error saving fresh credentials:", biometricError);
@@ -550,7 +478,6 @@ export default function BiometricLoginButton({ onSuccess, onError }) {
         }
     };
 
-    // Button is always visible now (removed the auto-hide logic)
 
     return (
         <button

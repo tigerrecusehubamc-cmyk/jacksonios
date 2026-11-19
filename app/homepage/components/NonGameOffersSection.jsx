@@ -212,7 +212,6 @@ const NonGameOffersSection = ({ skipFetch = false }) => {
         };
     }, []);
 
-    // REMOVED: Loading state - always show content immediately (stale-while-revalidate pattern)
     // Background fetching happens automatically without blocking UI
 
     return (

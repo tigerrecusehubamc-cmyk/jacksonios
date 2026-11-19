@@ -101,7 +101,7 @@ export const HighestTransctionCard = ({
                 />
             </div>
 
-            {/* XP (POSITION UNCHANGED – AS REQUESTED) */}
+            {/* XP */}
             <div
                 className="absolute top-[70px] left-[123px]"
                 aria-label={`XP ${displayXp}`}

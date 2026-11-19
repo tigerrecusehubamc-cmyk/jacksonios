@@ -128,7 +128,7 @@ export function AuthProvider({ children }) {
   const [isNewUserFlow, setIsNewUserFlow] = useState(false);
   const [isLoginRedirectPending, setIsLoginRedirectPending] = useState(false);
 
-  // NEW: Get the Redux dispatch function and the current status of the profile fetch
+  // Get the Redux dispatch function and the current status of the profile fetch
   const dispatch = useDispatch();
   const { detailsStatus } = useSelector((state) => state.profile);
   const { status: onboardingStatus } = useSelector((state) => state.onboarding);
@@ -154,10 +154,6 @@ export function AuthProvider({ children }) {
               const urlString = event.url;
               if (!urlString || processedUrls.has(urlString)) return;
               processedUrls.add(urlString);
-              console.log(
-                "🔗 [DeepLink] appUrlOpen fired. Raw URL:",
-                urlString,
-              );
 
               let parsableUrl;
               let path;
@@ -176,22 +172,12 @@ export function AuthProvider({ children }) {
                 );
                 path = parsableUrl.pathname;
                 token = parsableUrl.searchParams.get("token");
-                console.log("🔗 [DeepLink] Custom scheme parsed →", {
-                  path,
-                  hasToken: !!token,
-                  allParams: Object.fromEntries(parsableUrl.searchParams),
-                });
               }
               // Handle HTTPS deep links (Android App Links)
               else if (urlString.startsWith("https://")) {
                 parsableUrl = new URL(urlString);
                 path = parsableUrl.pathname;
                 token = parsableUrl.searchParams.get("token");
-                console.log("🔗 [DeepLink] HTTPS scheme parsed →", {
-                  path,
-                  hasToken: !!token,
-                  allParams: Object.fromEntries(parsableUrl.searchParams),
-                });
               } else {
                 console.warn(
                   "🔗 [DeepLink] Unknown URL scheme — not handled:",
@@ -201,7 +187,6 @@ export function AuthProvider({ children }) {
 
               // Process the deep link
               if (path && token) {
-                console.log("🔗 [DeepLink] Has token → success path:", path);
                 if (path === "/reset-password") {
                   router.push(`/reset-password?token=${token}`);
                 } else if (path === "/auth/callback") {
@@ -209,9 +194,6 @@ export function AuthProvider({ children }) {
                   // processing auth inline — this prevents the login screen from sitting
                   // idle for ~3s while API calls complete in the background.
                   // source=native tells the callback page to skip its browser-close redirect.
-                  console.log(
-                    "🔗 [DeepLink] Navigating to /auth/callback with token (source=native)",
-                  );
                   // The URL has already returned control to the native app. It is
                   // now safe to close SFSafariViewController without cancelling
                   // the deep-link navigation.
@@ -235,12 +217,6 @@ export function AuthProvider({ children }) {
                   parsableUrl.searchParams.get("error_description") ||
                   null;
 
-                console.log("❌ [DeepLink] Error path detected →", {
-                  path,
-                  accountStatus,
-                  rawMessage,
-                  allParams: Object.fromEntries(parsableUrl.searchParams),
-                });
 
                 // Apply status → message mapping per backend spec
                 let message;
@@ -263,18 +239,8 @@ export function AuthProvider({ children }) {
                   message = rawMessage || "Google authentication failed";
                 }
 
-                console.log(
-                  "❌ [DeepLink] Mapped error message:",
-                  message,
-                  "| accountStatus:",
-                  accountStatus,
-                );
 
                 const loginUrl = `/login?googleError=${encodeURIComponent(message)}${accountStatus ? `&accountStatus=${encodeURIComponent(accountStatus)}` : ""}`;
-                console.log(
-                  "❌ [DeepLink] Navigating to login with error URL:",
-                  loginUrl,
-                );
                 router.replace(loginUrl);
               } else {
                 console.warn(
@@ -342,21 +308,7 @@ export function AuthProvider({ children }) {
     const initVerisoul = async () => {
       try {
         const result = await initializeVerisoulSDK();
-        if (result.success) {
-          const isFallback =
-            result.sessionId &&
-            String(result.sessionId).startsWith("fallback_");
-          if (isFallback) {
-            console.log(
-              "ℹ️ [AuthContext] Verisoul SDK using fallback session (script may still be loading)",
-            );
-          } else {
-            console.log(
-              "✅ [AuthContext] Verisoul SDK initialized with session:",
-              result.sessionId,
-            );
-          }
-        } else {
+        if (!result.success) {
           console.warn(
             "⚠️ [AuthContext] Verisoul SDK initialization failed (non-blocking):",
             result.error,
@@ -374,7 +326,7 @@ export function AuthProvider({ children }) {
     return () => clearTimeout(timer);
   }, []);
 
-  // MODIFIED: This effect now focuses only on loading the session from storage
+  // Load the persisted session on mount
   useEffect(() => {
     const loadSession = async () => {
       try {
@@ -384,28 +336,19 @@ export function AuthProvider({ children }) {
           setToken(storedToken);
           const parsedUser = JSON.parse(storedUser);
           setUser(parsedUser);
-          setIsLoading(false); // INDUSTRIAL: Unblock first paint immediately; run fraud after
+          setIsLoading(false); // Unblock first paint immediately; run fraud after
 
           // Sync my-games in background (non-blocking)
           syncMyGames(storedToken).catch(() => {});
 
-          // INDUSTRIAL: Fraud session check runs AFTER first paint (non-blocking)
+          // Fraud session check runs AFTER first paint (non-blocking)
           setTimeout(() => {
             (async () => {
               try {
                 const storedSessionId = localStorage.getItem(
                   "verisoul_session_id",
                 );
-                console.log(
-                  "[FraudDebug] loadSession – stored backend sessionId:",
-                  storedSessionId
-                    ? `${storedSessionId.slice(0, 8)}...`
-                    : "none",
-                );
                 if (storedSessionId) {
-                  console.log(
-                    "[FraudDebug] loadSession – GET status using backend sessionId",
-                  );
                   const statusResponse = await getFraudSessionStatus(
                     storedSessionId,
                     storedToken,
@@ -414,25 +357,9 @@ export function AuthProvider({ children }) {
                     const status = statusResponse?.data?.status;
                     const riskScore = statusResponse?.data?.risk_score || 0;
 
-                    console.log(
-                      "🔍 [AuthContext] Fraud session status on app open:",
-                      {
-                        status,
-                        riskScore,
-                      },
-                    );
-                    console.log(
-                      "[FraudDebug] loadSession – status:",
-                      status,
-                      "risk_score:",
-                      riskScore,
-                    );
 
                     // Re-authenticate if session is not active
                     if (status !== "active") {
-                      console.log(
-                        "🔄 [AuthContext] Session not active on app open, re-authenticating...",
-                      );
                       const deviceMetadata = await getDeviceMetadata();
 
                       // Get Verisoul SDK session ID (required for full fraud detection); don't send fallback to backend
@@ -442,12 +369,6 @@ export function AuthProvider({ children }) {
                         String(verisoulSessionId).startsWith("fallback_")
                       )
                         verisoulSessionId = null;
-                      console.log(
-                        "[FraudDebug] loadSession re-auth – SDK session_id:",
-                        verisoulSessionId
-                          ? `${String(verisoulSessionId).slice(0, 24)}...`
-                          : "none",
-                      );
 
                       const sessionAuthData = {
                         accountId:
@@ -485,10 +406,6 @@ export function AuthProvider({ children }) {
                         return;
                       }
                       if (fraudResponse?.success && fraudResponse?.sessionId) {
-                        console.log(
-                          "[FraudDebug] loadSession re-auth – storing backend sessionId:",
-                          fraudResponse.sessionId?.slice(0, 8) + "...",
-                        );
                         localStorage.setItem(
                           "verisoul_session_id",
                           fraudResponse.sessionId,
@@ -498,9 +415,6 @@ export function AuthProvider({ children }) {
                   }
                 } else {
                   // No session ID found, authenticate new session
-                  console.log(
-                    "🔄 [AuthContext] No fraud session found, creating new session...",
-                  );
                   const deviceMetadata = await getDeviceMetadata();
 
                   // Get Verisoul SDK session ID; don't send fallback to backend
@@ -510,12 +424,6 @@ export function AuthProvider({ children }) {
                     String(verisoulSessionId).startsWith("fallback_")
                   )
                     verisoulSessionId = null;
-                  console.log(
-                    "[FraudDebug] loadSession new session – SDK session_id:",
-                    verisoulSessionId
-                      ? `${String(verisoulSessionId).slice(0, 24)}...`
-                      : "none",
-                  );
 
                   const sessionAuthData = {
                     accountId:
@@ -553,10 +461,6 @@ export function AuthProvider({ children }) {
                     return;
                   }
                   if (fraudResponse?.success && fraudResponse?.sessionId) {
-                    console.log(
-                      "[FraudDebug] loadSession new session – storing backend sessionId:",
-                      fraudResponse.sessionId?.slice(0, 8) + "...",
-                    );
                     localStorage.setItem(
                       "verisoul_session_id",
                       fraudResponse.sessionId,
@@ -583,7 +487,7 @@ export function AuthProvider({ children }) {
     loadSession();
   }, []);
 
-  // INDUSTRIAL: Auto Face ID on app launch (like Chase, Uber, big iOS apps)
+  // Auto Face ID on app launch (like Chase, Uber, big iOS apps)
   // Trigger Face ID automatically when app opens if biometric credentials exist
   useEffect(() => {
     const autoBiometricLogin = async () => {
@@ -593,7 +497,6 @@ export function AuthProvider({ children }) {
       // Skip if already have a valid session
       const storedToken = localStorage.getItem("authToken");
       if (storedToken) {
-        console.log("🔐 [AuthContext] Session exists, skipping auto Face ID");
         return;
       }
 
@@ -601,15 +504,9 @@ export function AuthProvider({ children }) {
       const accountsResult = await listBiometricAccounts();
       
       if (!accountsResult.success || accountsResult.accounts?.length === 0) {
-        console.log("🔐 [AuthContext] No biometric credentials, skipping auto Face ID");
         return;
       }
 
-      console.log(
-        "🔐 [AuthContext] Found",
-        accountsResult.accounts.length,
-        "biometric account(s) on device",
-      );
 
       // Determine which account to use
       let selectedUserId = null;
@@ -619,26 +516,17 @@ export function AuthProvider({ children }) {
         // Single account - use it directly
         selectedUserId = accountsResult.accounts[0].userId;
         selectedUsername = accountsResult.accounts[0].username;
-        console.log("🔐 [AuthContext] Single account found:", selectedUsername);
       } else {
         // Multiple accounts - show account picker (Chase/Uber pattern)
-        console.log("🔐 [AuthContext] Multiple accounts - showing picker");
         
         // For multiple accounts, we should NOT auto-login
         // Show the login page with account selection
         // The BiometricLoginButton will handle account selection
-        console.log(
-          "🔐 [AuthContext] Multiple accounts found:",
-          accountsResult.accounts.map(a => a.username).join(", "),
-        );
-        console.log("🔐 [AuthContext] Skipping auto-login - user must choose account manually");
-        console.log("🔐 [AuthContext] (Account picker UI needed for auto-login with multiple accounts)");
         
         // Don't auto-login when multiple accounts exist
         return;
       }
 
-      console.log("🔐 [AuthContext] Auto-triggering Face ID for account:", selectedUsername);
 
       try {
         // Get device ID
@@ -656,11 +544,9 @@ export function AuthProvider({ children }) {
         });
 
         if (!authResult.success) {
-          console.log("🔐 [AuthContext] Auto Face ID cancelled or failed");
           return;
         }
 
-        console.log("✅ [AuthContext] Auto Face ID successful, logging in...");
 
         // Call backend biometric login with replay protection
         const loginData = {
@@ -680,7 +566,6 @@ export function AuthProvider({ children }) {
         const loginResult = await biometricLogin(loginData);
 
         if (loginResult?.success) {
-          console.log("✅ [AuthContext] Auto login successful");
           localStorage.setItem("authToken", loginResult.token);
           localStorage.setItem("user", JSON.stringify(loginResult.user));
           setToken(loginResult.token);
@@ -698,23 +583,15 @@ export function AuthProvider({ children }) {
     return () => clearTimeout(timer);
   }, []);
 
-  // REMOVED: This useEffect has been consolidated into the "Smart data fetching" effect below
   // Keeping all initial fetches in one place prevents duplicate API calls
 
-  // REMOVED: Deferred one-time fetches have been consolidated into the "Smart data fetching" effect
   // This prevents duplicate API calls and unnecessary timers
 
-  // OPTIMIZED: Consolidated smart data fetching with persistence awareness
+  // Consolidated smart data fetching with persistence awareness
   // This single effect handles all data initialization to prevent duplicate API calls
   useEffect(() => {
     if (!token) return;
 
-    console.log(
-      "[DEBUG-AUTHCTX] fetchInitialData effect fired at",
-      new Date().toISOString(),
-      "| user._id:",
-      user?._id,
-    );
     // Get current state to check what data is already available
     const currentState = store.getState();
     const {
@@ -742,8 +619,8 @@ export function AuthProvider({ children }) {
       nonGameOffersCacheTimestamp,
     } = currentState.surveys || {};
 
-    // OPTIMIZED: Check if data exists and is valid before fetching
-    // IMPORTANT: Check for data existence first, then status (persisted data may have status "idle")
+    // Check if data exists and is valid before fetching
+    // Check for data existence first, then status (persisted data may have status "idle")
     const hasProfileData = details && detailsStatus === "succeeded";
     const hasStatsData =
       (stats || dashboardData?.stats) && statsStatus === "succeeded";
@@ -782,12 +659,6 @@ export function AuthProvider({ children }) {
       dispatch(fetchVipStatus(token));
     }
     if (!hasWalletData) {
-      console.log(
-        "[DEBUG-AUTHCTX] fetchInitialData: hasWalletData=false → dispatching fetchWalletScreen | walletScreen:",
-        !!walletScreen,
-        "| walletScreenStatus:",
-        walletScreenStatus,
-      );
       dispatch(fetchWalletScreen({ token }));
     }
     if (!hasFreshNonGameOffers && nonGameOffersStatus !== "loading") {
@@ -955,11 +826,6 @@ export function AuthProvider({ children }) {
     let focusTimeoutId = null;
 
     const handleFocus = async () => {
-      console.log(
-        "[DEBUG-AUTHCTX] window focus event fired at",
-        new Date().toISOString(),
-        "| debouncing 500ms...",
-      );
       // Clear any pending refresh to prevent duplicates
       if (focusTimeoutId) {
         clearTimeout(focusTimeoutId);
@@ -981,12 +847,6 @@ export function AuthProvider({ children }) {
         )
           return;
 
-        console.log(
-          "[DEBUG-AUTHCTX] focus debounce resolved — dispatching refreshes for path:",
-          path,
-          "at",
-          new Date().toISOString(),
-        );
         dispatch(fetchUserProfile({ token, force: true, background: true }));
         dispatch(fetchVipStatus(token));
         // Also refresh wallet/balance/XP when app comes to foreground — background only, and only if stale
@@ -1004,14 +864,7 @@ export function AuthProvider({ children }) {
         // Check fraud session status
         try {
           const storedSessionId = localStorage.getItem("verisoul_session_id");
-          console.log(
-            "[FraudDebug] handleFocus – stored backend sessionId:",
-            storedSessionId ? `${storedSessionId.slice(0, 8)}...` : "none",
-          );
           if (storedSessionId) {
-            console.log(
-              "[FraudDebug] handleFocus – GET status using backend sessionId",
-            );
             const statusResponse = await getFraudSessionStatus(
               storedSessionId,
               token,
@@ -1020,16 +873,6 @@ export function AuthProvider({ children }) {
               const riskScore = statusResponse?.data?.risk_score || 0;
               const status = statusResponse?.data?.status;
 
-              console.log("🔍 [AuthContext] Fraud session status checked:", {
-                status,
-                riskScore,
-              });
-              console.log(
-                "[FraudDebug] handleFocus – status:",
-                status,
-                "risk_score:",
-                riskScore,
-              );
 
               // Handle high risk or inactive session
               if (riskScore > 0.7) {
@@ -1041,9 +884,6 @@ export function AuthProvider({ children }) {
 
               if (status !== "active") {
                 // Re-authenticate if session is not active
-                console.log(
-                  "🔄 [AuthContext] Session not active, re-authenticating...",
-                );
                 if (user) {
                   const deviceMetadata = await getDeviceMetadata();
 
@@ -1054,12 +894,6 @@ export function AuthProvider({ children }) {
                     String(verisoulSessionId).startsWith("fallback_")
                   )
                     verisoulSessionId = null;
-                  console.log(
-                    "[FraudDebug] handleFocus re-auth – SDK session_id:",
-                    verisoulSessionId
-                      ? `${String(verisoulSessionId).slice(0, 24)}...`
-                      : "none",
-                  );
 
                   const sessionAuthData = {
                     accountId: user.email || user.mobile || user._id || user.id,
@@ -1089,9 +923,6 @@ export function AuthProvider({ children }) {
                     await handleVpnBlocked(focusFraudResponse, token);
                     return;
                   }
-                  console.log(
-                    "[FraudDebug] handleFocus re-auth – authenticate called (new backend sessionId in response if success)",
-                  );
                 }
               }
             }
@@ -1116,28 +947,13 @@ export function AuthProvider({ children }) {
     // Use user?._id (primitive) — same reasoning as the data-fetch effect above.
   }, [token, dispatch, user?._id]);
 
-  // useEffect(() => {
-  //   // Only fetch if we haven't fetched before
-  //   if (onboardingStatus === "idle") {
-  //     console.log("🚀 [Onboarding] Preloading all onboarding options...");
-  //     dispatch(fetchOnboardingOptions("age_range"));
-  //     dispatch(fetchOnboardingOptions("gender"));
-  //     dispatch(fetchOnboardingOptions("game_preferences"));
-  //     dispatch(fetchOnboardingOptions("game_style"));
-  //     dispatch(fetchOnboardingOptions("dealy_game"));
-  //   }
-  // }, [dispatch, onboardingStatus]);
-
-  // Gatekeeper logic for routing (No changes needed here)
+  // Gatekeeper routing logic
   useEffect(() => {
-    // 🔒 Check if user was blocked previously due to VPN - redirect to blocked page
+    // Check for previous VPN-related blocks.
     if (typeof window !== "undefined") {
       const vpnBlocked = localStorage.getItem("vpn_blocked");
       const vpnReason = localStorage.getItem("vpn_reason");
       if (vpnBlocked === "true" && !pathname.startsWith("/blocked")) {
-        console.log(
-          "🔒 [AuthContext] VPN blocked - redirecting to blocked page",
-        );
         const reason = vpnReason || "vpn_detected";
         router.replace(`/blocked?reason=${reason}`);
         return;
@@ -1147,7 +963,7 @@ export function AuthProvider({ children }) {
     if (isLoading) return;
     if (pathname === "/") return;
 
-    // ✅ FIX: Skip gatekeeper during NEW USER onboarding flow
+    // Skip the gatekeeper during new-user onboarding.
     if (isNewUserFlow) return;
 
     // Skip gatekeeper while login prefetches are in-flight.
@@ -1355,14 +1171,6 @@ export function AuthProvider({ children }) {
 
   const handleAuthSuccess = useCallback(
     async (data) => {
-      // Log the full response structure for debugging
-      console.log("🔍 [AuthContext] handleAuthSuccess received:", {
-        hasData: !!data,
-        dataType: typeof data,
-        dataKeys: data ? Object.keys(data) : [],
-        fullData: data,
-      });
-
       // Extract token and user - handle multiple possible response structures:
       // 1. { token, user } - direct structure
       // 2. { data: { token, user } } - nested in data
@@ -1385,7 +1193,6 @@ export function AuthProvider({ children }) {
 
       // Validate token and user before proceeding
       if (!token || !user) {
-        // Enhanced error logging with full response structure
         const errorDetails = {
           hasToken: !!token,
           hasUser: !!user,
@@ -1427,7 +1234,6 @@ export function AuthProvider({ children }) {
       try {
         localStorage.setItem("authToken", token);
         localStorage.setItem("user", JSON.stringify(user));
-        console.log("✅ [AuthContext] Token saved to localStorage");
       } catch (err) {
         console.error("❌ Failed to save to localStorage", err);
         throw new Error("Failed to persist authentication token");
@@ -1441,7 +1247,7 @@ export function AuthProvider({ children }) {
       // Sync my-games in background after login/signup (non-blocking)
       syncMyGames(token).catch(() => {});
 
-      // INDUSTRIAL: Run Verisoul fraud auth AFTER first paint (non-blocking)
+      // Run Verisoul fraud auth AFTER first paint (non-blocking)
       (async () => {
         try {
           const deviceMetadata = await getDeviceMetadata();
@@ -1508,7 +1314,7 @@ export function AuthProvider({ children }) {
         }
       })();
 
-      // IMPORTANT: Store user data in Redux profile immediately after login
+      // Store user data in Redux profile immediately after login
       // This ensures age and gender are available immediately for game fetching
       if (user && (user.age || user.ageRange || user.gender || user._id)) {
         dispatch({
@@ -1691,37 +1497,14 @@ export function AuthProvider({ children }) {
     try {
       let data = await login(emailOrMobile, password, turnstileToken);
 
-      // Log the raw login response for debugging
-      console.log("🔍 [AuthContext] Login API response:", {
-        hasData: !!data,
-        dataType: typeof data,
-        dataKeys: data ? Object.keys(data) : [],
-        hasToken: !!data?.token,
-        hasUser: !!data?.user,
-        hasDataData: !!data?.data,
-        dataDataKeys: data?.data ? Object.keys(data.data) : [],
-        hasSuccess: !!data?.success,
-        successValue: data?.success,
-        fullResponse: data,
-      });
-
       // Check if biometric verification is required - MUST check this BEFORE error check
       const biometricRequired =
         data?.biometricRequired === true ||
         data?.data?.biometricRequired === true;
       const biometricToken = data?.biometricToken || data?.data?.biometricToken;
 
-      console.log("🔍 [AuthContext] Checking biometric requirement:", {
-        biometricRequired,
-        biometricToken: biometricToken ? "present" : "missing",
-        hasToken: !!data?.token,
-        hasUser: !!data?.user,
-      });
 
       if (biometricRequired) {
-        console.log(
-          "🔐 [AuthContext] Biometric verification required, triggering device biometric...",
-        );
 
         // Check if we're on a native platform (biometric only works on native)
         if (
@@ -1754,9 +1537,6 @@ export function AuthProvider({ children }) {
               };
             }
 
-            console.log(
-              "✅ [AuthContext] Biometric verification successful, retrying login...",
-            );
 
             // Retry login after successful biometric verification
             // The backend should now allow login after device biometric is verified
@@ -1767,11 +1547,6 @@ export function AuthProvider({ children }) {
             );
 
             // Log the retry response
-            console.log("🔍 [AuthContext] Login retry response:", {
-              hasToken: !!retryData?.token,
-              hasUser: !!retryData?.user,
-              biometricRequired: retryData?.biometricRequired,
-            });
 
             // Check if retry was successful
             const retryHasToken = !!(
@@ -1825,7 +1600,7 @@ export function AuthProvider({ children }) {
       // Pattern 2: { success: false, body: {...}, error: {...} }
       // Pattern 3: { error: "...", message: "...", status: ... }
       // Pattern 4: { success: false, ... } without token/user
-      // IMPORTANT: Exclude biometricRequired responses from error check - they are handled above
+      // Exclude biometricRequired responses from error check - they are handled above
       const isBiometricResponse =
         data?.biometricRequired === true ||
         data?.data?.biometricRequired === true;
@@ -1913,7 +1688,7 @@ export function AuthProvider({ children }) {
           // Check if biometric is available before saving
           const availability = await checkBiometricAvailability();
           if (availability.isAvailable) {
-            // IMPORTANT: Check if we're logging in with a different account
+            // Check if we're logging in with a different account
             // If so, we need to delete old credentials first to avoid conflicts
             try {
               const { Preferences } = await import("@capacitor/preferences");
@@ -1921,7 +1696,7 @@ export function AuthProvider({ children }) {
                 key: "biometric_username",
               });
 
-              // Note: We no longer delete old credentials when a different user logs in
+              // Keep stored credentials when switching accounts.
               // This allows credentials to persist and be overwritten by setCredentials()
               // Multi-account support is handled by per-user server strings in biometricAuth.js
             } catch (prefError) {
@@ -1945,9 +1720,6 @@ export function AuthProvider({ children }) {
 
             if (pendingCredentials === "true" && pendingCredentialsData) {
               try {
-                console.log(
-                  "🔄 [AuthContext] Retrying to save pending biometric credentials...",
-                );
                 const credentialsData = JSON.parse(pendingCredentialsData);
 
                 // Check if pending credentials match current user
@@ -1958,9 +1730,6 @@ export function AuthProvider({ children }) {
                   });
 
                   if (credentialResult.success) {
-                    console.log(
-                      "✅ [AuthContext] Pending credentials saved successfully!",
-                    );
                     // Clear pending flags
                     localStorage.removeItem("biometricCredentialsPending");
                     localStorage.removeItem("biometricCredentialsData");
@@ -1978,9 +1747,6 @@ export function AuthProvider({ children }) {
                     // If still fails, fall through to normal credential saving
                   }
                 } else {
-                  console.log(
-                    "🔄 [AuthContext] Pending credentials are for a different user, clearing them...",
-                  );
                   localStorage.removeItem("biometricCredentialsPending");
                   localStorage.removeItem("biometricCredentialsData");
                   // Fall through to normal credential saving
@@ -1999,23 +1765,6 @@ export function AuthProvider({ children }) {
 
             // If pending credentials weren't saved or don't exist, save current credentials
             if (!credentialResult || !credentialResult.success) {
-              console.log(
-                "💾 [AuthContext] Saving biometric credentials for current login...",
-              );
-              console.log("💾 [AuthContext] Raw login response structure:", {
-                hasData: !!data,
-                hasToken: !!data.token,
-                tokenType: typeof data.token,
-                tokenValue: data.token
-                  ? typeof data.token === "string"
-                    ? data.token.substring(0, 50)
-                    : String(data.token).substring(0, 50)
-                  : "null",
-                hasUser: !!data.user,
-                hasDataData: !!data.data,
-                dataKeys: data ? Object.keys(data) : "null",
-                nestedDataKeys: data?.data ? Object.keys(data.data) : "null",
-              });
 
               // Extract token and user using the SAME pattern as handleAuthSuccess
               // handleAuthSuccess does: const { token, user } = data;
@@ -2030,19 +1779,6 @@ export function AuthProvider({ children }) {
               }
 
               // Log the raw values before any processing
-              console.log("💾 [AuthContext] Token extraction:", {
-                rawToken: actualToken,
-                tokenType: typeof actualToken,
-                tokenIsString: typeof actualToken === "string",
-                tokenLength:
-                  actualToken?.length ||
-                  (typeof actualToken === "object" ? "N/A (object)" : 0),
-                hasUser: !!actualUser,
-                userType: typeof actualUser,
-                userKeys: actualUser
-                  ? Object.keys(actualUser).slice(0, 5)
-                  : "null",
-              });
 
               // Handle cases where token might be an object (shouldn't happen, but defensive coding)
               if (actualToken && typeof actualToken === "object") {
@@ -2065,34 +1801,22 @@ export function AuthProvider({ children }) {
                   typeof actualToken.token === "string"
                 ) {
                   actualToken = actualToken.token;
-                  console.log(
-                    "✅ [AuthContext] Extracted token string from token.token",
-                  );
                 } else if (
                   actualToken.value &&
                   typeof actualToken.value === "string"
                 ) {
                   actualToken = actualToken.value;
-                  console.log(
-                    "✅ [AuthContext] Extracted token string from token.value",
-                  );
                 } else if (
                   actualToken.accessToken &&
                   typeof actualToken.accessToken === "string"
                 ) {
                   actualToken = actualToken.accessToken;
-                  console.log(
-                    "✅ [AuthContext] Extracted token string from token.accessToken",
-                  );
                 } else {
                   // Last resort: check if it's a stringified JSON that needs parsing
                   try {
                     const parsed = JSON.parse(JSON.stringify(actualToken));
                     if (typeof parsed === "string" && parsed.length > 0) {
                       actualToken = parsed;
-                      console.log(
-                        "⚠️ [AuthContext] Extracted token via JSON stringify/parse (last resort)",
-                      );
                     } else {
                       console.error(
                         "❌ [AuthContext] Cannot extract valid token from object:",
@@ -2130,10 +1854,6 @@ export function AuthProvider({ children }) {
                     tokenString.trim().length > 0
                   ) {
                     actualToken = tokenString.trim();
-                    console.log(
-                      "✅ [AuthContext] Extracted token string from object:",
-                      actualToken.substring(0, 20) + "...",
-                    );
                   } else {
                     // Try JSON stringify as last resort (unlikely but handles edge cases)
                     try {
@@ -2144,9 +1864,6 @@ export function AuthProvider({ children }) {
                         stringified.length > 10
                       ) {
                         actualToken = stringified;
-                        console.log(
-                          "⚠️ [AuthContext] Using stringified token object as fallback",
-                        );
                       } else {
                         console.error(
                           "❌ [AuthContext] Cannot extract valid token string from object:",
@@ -2165,10 +1882,6 @@ export function AuthProvider({ children }) {
                 } else {
                   // Convert to string if it's a number or other type
                   actualToken = String(actualToken);
-                  console.log(
-                    "✅ [AuthContext] Converted token to string:",
-                    typeof actualToken,
-                  );
                 }
               }
 
@@ -2259,22 +1972,6 @@ export function AuthProvider({ children }) {
                     passwordString = null; // Reset to null to prevent use
                     // Don't throw - just skip credential saving
                   } else {
-                    console.log(
-                      "💾 [AuthContext] Credential payload validated successfully",
-                    );
-                    console.log(
-                      "💾 [AuthContext] Token length:",
-                      actualToken.length,
-                    );
-                    console.log("💾 [AuthContext] User ID:", actualUser._id);
-                    console.log(
-                      "💾 [AuthContext] Password string length:",
-                      passwordString.length,
-                    );
-                    console.log(
-                      "💾 [AuthContext] Password string preview:",
-                      passwordString.substring(0, 100) + "...",
-                    );
 
                     credentialResult = await setCredentials({
                       username: emailOrMobile,
@@ -2299,9 +1996,6 @@ export function AuthProvider({ children }) {
                     key: "biometric_username",
                     value: emailOrMobile,
                   });
-                  console.log(
-                    "✅ [AuthContext] Updated biometric username in Preferences",
-                  );
                 } catch (prefError) {
                   console.warn(
                     "⚠️ [AuthContext] Failed to update username in Preferences:",
@@ -2318,7 +2012,7 @@ export function AuthProvider({ children }) {
                   credentialResult.errorCode,
                 );
 
-                // IMPORTANT: Save username to Preferences even if Keystore save failed
+                // Save username to Preferences even if Keystore save failed
                 // This is critical because credentials are saved to Preferences backup,
                 // and hasBiometricCredentials() checks for username in Preferences
                 // Without this, biometric login won't work even though credentials exist in backup
@@ -2329,9 +2023,6 @@ export function AuthProvider({ children }) {
                     key: "biometric_username",
                     value: emailOrMobile,
                   });
-                  console.log(
-                    "✅ [AuthContext] Saved biometric username to Preferences (Keystore save failed, but credentials exist in backup)",
-                  );
                 } catch (prefError) {
                   console.warn(
                     "⚠️ [AuthContext] Failed to update username in Preferences:",
@@ -2459,7 +2150,7 @@ export function AuthProvider({ children }) {
         };
       }
 
-      // 🔥 FETCH ONBOARDING OPTIONS ONCE (RIGHT HERE)
+      // Fetch onboarding options once.
       await Promise.all([
         dispatch(fetchOnboardingOptions("age_range")),
         dispatch(fetchOnboardingOptions("gender")),
@@ -2519,24 +2210,16 @@ export function AuthProvider({ children }) {
     );
   };
 
-  // MODIFIED: signOut clears the profile state in the Redux store but KEEPS biometric credentials
+  // signOut clears the profile state in the Redux store but KEEPS biometric credentials
   // Biometric credentials are preserved so users can login with biometric after signout
   const signOut = async () => {
     // End Verisoul fraud prevention session before clearing data
     try {
       const storedSessionId = localStorage.getItem("verisoul_session_id");
       const currentToken = token || localStorage.getItem("authToken");
-      console.log(
-        "[FraudDebug] signOut – backend sessionId to unauthenticate:",
-        storedSessionId ? `${storedSessionId.slice(0, 8)}...` : "none",
-      );
 
       if (storedSessionId && currentToken) {
         await unauthenticateFraudSession(storedSessionId, currentToken);
-        console.log("✅ [AuthContext] Fraud session unauthenticated");
-        console.log(
-          "[FraudDebug] signOut – POST unauthenticate sent with backend sessionId",
-        );
       }
     } catch (error) {
       console.error(
@@ -2547,9 +2230,6 @@ export function AuthProvider({ children }) {
 
     // Clear Verisoul session ID
     clearVerisoulSessionId();
-    console.log(
-      "[FraudDebug] signOut – cleared localStorage verisoul_session_id",
-    );
 
     // Clear all Redux state first
     dispatch(clearProfile()); // Clear profile data
@@ -2575,9 +2255,6 @@ export function AuthProvider({ children }) {
     // These are needed for fallback when Preferences.get() fails
     // Biometric credentials should persist across logout to allow Face ID login
     // The backup keys (biometric_username_backup, biometric_password_backup) are used as fallback
-    console.log(
-      "ℹ️ [AuthContext] Keeping biometric backup keys in Capacitor Preferences for Face ID after logout",
-    );
 
     setUser(null);
     setToken(null);
@@ -2593,7 +2270,7 @@ export function AuthProvider({ children }) {
       localStorage.removeItem("onboarding-storage");
 
       // Clear ALL Redux persist keys (pattern-based to catch all)
-      // This prevents QuotaExceededError by ensuring all persist data is removed
+      // Remove persisted data to avoid QuotaExceededError.
       Object.keys(localStorage).forEach((key) => {
         if (key.startsWith("persist:")) {
           localStorage.removeItem(key);
@@ -2661,7 +2338,7 @@ export function AuthProvider({ children }) {
       localStorage.removeItem("cameraFacePhotoPath");
       localStorage.removeItem("cameraFacePhoto");
       localStorage.removeItem("faceVerificationSkipped");
-      // Note: biometricToken, biometricUser, biometric_username, biometric_password are preserved
+      // biometricToken, biometricUser, biometric_username, biometric_password are preserved
       // for biometric login functionality
     } catch (err) {
       console.error("❌ Failed to clear localStorage", err);
@@ -2669,7 +2346,7 @@ export function AuthProvider({ children }) {
     router.push("/login");
   };
 
-  // MODIFIED: This function now leverages our Redux thunk for cleaner logic
+  // Delegate authentication to the Redux thunk
   const handleSocialAuthCallback = useCallback(
     async (socialToken) => {
       setIsLoading(true);

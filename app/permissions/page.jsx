@@ -110,7 +110,7 @@ export default function PermissionsPage() {
 
       // 4. Update permissionStatus + age + gender on the profile
       // /api/disclosure/accept does NOT update permissionStatus, so we do it explicitly
-      // NOTE: use onboardingState captured above — store was already reset at line 100
+      // use onboardingState captured above — store was already reset at line 100
       const profileUpdate = {
         permissionStatus: true,
         ...(onboardingState.ageRange != null && { age: onboardingState.ageRange }),

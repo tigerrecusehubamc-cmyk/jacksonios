@@ -8,7 +8,6 @@ import { useAuth } from "@/contexts/AuthContext";
 import { normalizeGameImages, normalizeGameTitle, normalizeGameCategory, normalizeGameAmount, normalizeGameUrl } from "@/lib/gameDataNormalizer";
 import GameItemCard from "./GameItemCard";
 import WatchAdCard from "./WatchAdCard";
-// Removed getAgeGroupFromProfile and getGenderFromProfile - now passing user object directly
 
 // Static data for non-gaming offers carousel
 const nonGamingOffers = [
@@ -80,7 +79,7 @@ export const GameListSection = ({ searchQuery = "", showSearch = false }) => {
     setIsFromFeatured(false);
   };
 
-  // Get user ID from localStorage - with better fallback logic
+  // Get the user ID from local storage.
   const getUserId = () => {
     try {
       const userData = localStorage.getItem('user');
@@ -358,7 +357,7 @@ export const GameListSection = ({ searchQuery = "", showSearch = false }) => {
         hasStatusDot: false, // Featured games don't have active status
         backgroundImage: game.large_image || game.image,
         isGradientBg: !game.square_image,
-        // Download URL from game data (with user ID added)
+        // Download URL from game data.
         downloadUrl: downloadUrl,
         // Store full game data for navigation (with updated URL)
         fullData: game,
@@ -429,7 +428,6 @@ export const GameListSection = ({ searchQuery = "", showSearch = false }) => {
       localStorage.setItem('selectedGameData', JSON.stringify(gameData));
       // Use provider gameId (BitLabs/Besitos) for get-game-by-id API
       const gameId = gameData.gameId || gameData.details?.id || actualGame.id || gameData.id || gameData._id;
-      console.log('✅ [GameListSection] Navigating to game details:', gameId);
       router.push(`/gamedetails?gameId=${gameId}`);
     } catch (error) {
       console.error('❌ [GameListSection] Failed to store game data:', error);
@@ -441,11 +439,6 @@ export const GameListSection = ({ searchQuery = "", showSearch = false }) => {
     // GameItemCard passes (game, e), so game should always be the first parameter
     const actualGame = game;
 
-    console.log('🟢 [GameListSection] handleFeaturedGameClick called:', {
-      game: actualGame,
-      hasFullData: !!actualGame?.fullData,
-      gameId: actualGame?.id
-    });
 
     if (!actualGame) {
       console.error('❌ [GameListSection] No game provided to handleFeaturedGameClick');
@@ -468,7 +461,6 @@ export const GameListSection = ({ searchQuery = "", showSearch = false }) => {
       localStorage.setItem('selectedGameData', JSON.stringify(gameData));
       // Use provider gameId (BitLabs/Besitos) for get-game-by-id API
       const gameId = gameData.gameId || gameData.details?.id || actualGame.id || gameData.id || gameData._id;
-      console.log('✅ [GameListSection] Navigating to game details:', gameId);
       router.push(`/gamedetails?gameId=${gameId}&source=mostPlayed`);
     } catch (error) {
       console.error('❌ [GameListSection] Failed to store game data:', error);
@@ -529,7 +521,7 @@ export const GameListSection = ({ searchQuery = "", showSearch = false }) => {
 
         <div className="flex flex-col w-full items-start gap-2.5 px-0 py-2.5 relative flex-[0_0_auto] overflow-y-scroll">
           {mostPlayedGames && mostPlayedGames.length > 0 ? (
-            // Show new API games - REMOVED loading state for better Android UX
+            // Show games from the API.
             mostPlayedStatus === "failed" ? (
               <div className="text-red-400 text-center py-4 w-full">
                 <p>Failed to load games</p>
@@ -596,7 +588,7 @@ export const GameListSection = ({ searchQuery = "", showSearch = false }) => {
               </div>
             )
           ) : (
-            // Show downloaded games - REMOVED loading state for better Android UX
+            // Show downloaded games.
             userDataStatus === "failed" ? (
               <div className="text-red-400 text-center py-4 w-full">
                 <p>Failed to load games</p>

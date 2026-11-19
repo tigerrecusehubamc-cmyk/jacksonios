@@ -25,19 +25,10 @@ export default function StripePaymentSheet({
             try {
                 // Check if we're on mobile (Capacitor) or web
                 const isMobile = /Android|iPhone|iPad|iPod|BlackBerry|IEMobile|Opera Mini/i.test(navigator.userAgent);
-                console.log("🔍 [StripePaymentSheet] Platform detection:", {
-                    userAgent: navigator.userAgent,
-                    isMobile: isMobile,
-                    stripeAvailable: typeof Stripe !== 'undefined',
-                    stripeInitialize: typeof Stripe?.initialize === 'function',
-                    stripeCreatePaymentSheet: typeof Stripe?.createPaymentSheet === 'function',
-                    stripePresentPaymentSheet: typeof Stripe?.presentPaymentSheet === 'function'
-                });
 
                 if (isMobile && typeof Stripe !== 'undefined' && Stripe.initialize) {
                     // Mobile: Use Capacitor Stripe plugin
                     // According to official docs, use initialize() instead of setPublishableKey()
-                    console.log("📱 [StripePaymentSheet] Initializing Stripe for mobile...");
                     try {
                         const stripePublishableKey = process.env.NEXT_PUBLIC_STRIPE_PUBLISHABLE_KEY;
                         if (!stripePublishableKey) {
@@ -46,7 +37,6 @@ export default function StripePaymentSheet({
                         await Stripe.initialize({
                             publishableKey: stripePublishableKey
                         });
-                        console.log("✅ [StripePaymentSheet] Stripe initialized successfully (Mobile)");
                     } catch (initError) {
                         console.error("❌ [StripePaymentSheet] Stripe initialization failed:", initError);
                         console.error("❌ [StripePaymentSheet] Error details:", {
@@ -60,8 +50,7 @@ export default function StripePaymentSheet({
                         }
                     }
                 } else {
-                    // Web: Skip Stripe initialization for now, will use redirect approach
-                    console.log("✅ [StripePaymentSheet] Running on web - using redirect approach");
+                    // Skip Stripe initialization on web and use redirect instead.
                 }
             } catch (error) {
                 console.error("❌ [StripePaymentSheet] Failed to initialize Stripe:", error);
@@ -76,7 +65,6 @@ export default function StripePaymentSheet({
     }, []);
 
     const handlePayment = async () => {
-        console.log("🚀 [StripePaymentSheet] Starting payment flow");
 
         setIsLoading(true);
         setError(null);
@@ -90,33 +78,19 @@ export default function StripePaymentSheet({
 
             // Check if we're on mobile or web
             const isMobile = /Android|iPhone|iPad|iPod|BlackBerry|IEMobile|Opera Mini/i.test(navigator.userAgent);
-            console.log("🔍 [StripePaymentSheet] Payment flow detection:", {
-                isMobile: isMobile,
-                stripeAvailable: typeof Stripe !== 'undefined',
-                stripeCreatePaymentSheet: typeof Stripe?.createPaymentSheet === 'function',
-                stripePresentPaymentSheet: typeof Stripe?.presentPaymentSheet === 'function',
-                clientSecret: clientSecret ? `${clientSecret.substring(0, 20)}...` : 'null'
-            });
 
             if (isMobile && typeof Stripe !== 'undefined' && Stripe.createPaymentSheet) {
                 // Mobile: Use Capacitor Stripe plugin
-                console.log("💳 [StripePaymentSheet] Creating payment sheet configuration (Mobile)");
 
                 // Simplify config - remove optional features that might cause issues
                 const paymentSheetConfig = {
                     paymentIntentClientSecret: clientSecret,
                     merchantDisplayName: "Jackson Rewards",
-                    // Removed: allowsDelayedPaymentMethods (might cause Google Pay issues)
-                    // Removed: appearance customization (might cause rendering issues)
                 };
 
-                console.log("🔧 [StripePaymentSheet] Creating payment sheet");
-                console.log("🔧 [StripePaymentSheet] Payment sheet config:", JSON.stringify(paymentSheetConfig, null, 2));
 
                 try {
                     const createResult = await Stripe.createPaymentSheet(paymentSheetConfig);
-                    console.log("✅ [StripePaymentSheet] Payment sheet created successfully");
-                    console.log("✅ [StripePaymentSheet] Create result:", JSON.stringify(createResult, null, 2));
                 } catch (createError) {
                     console.error("❌ [StripePaymentSheet] createPaymentSheet threw error:", createError);
                     console.error("❌ [StripePaymentSheet] Error type:", typeof createError);
@@ -129,7 +103,6 @@ export default function StripePaymentSheet({
                     throw new Error(`Failed to create payment sheet: ${createError.message || 'Unknown error'}`);
                 }
 
-                console.log("📱 [StripePaymentSheet] Presenting payment sheet");
                 let result;
                 try {
                     result = await Stripe.presentPaymentSheet();
@@ -143,27 +116,16 @@ export default function StripePaymentSheet({
                     throw new Error(presentError.message || "Failed to present payment sheet");
                 }
 
-                console.log("📊 [StripePaymentSheet] Payment result:", result);
-                console.log("📊 [StripePaymentSheet] Payment result type:", typeof result);
-                console.log("📊 [StripePaymentSheet] Payment result keys:", result ? Object.keys(result) : "null");
-                console.log("📊 [StripePaymentSheet] Payment result JSON:", JSON.stringify(result, null, 2));
-                console.log("📊 [StripePaymentSheet] Payment result.paymentResult:", result.paymentResult);
-                console.log("📊 [StripePaymentSheet] Payment result.paymentResult type:", typeof result.paymentResult);
-                console.log("📊 [StripePaymentSheet] Payment result.error:", result.error);
-                console.log("📊 [StripePaymentSheet] Payment result.error type:", typeof result.error);
 
                 // Handle payment result according to Stripe's official documentation
                 // Result can be: "completed", "paymentSheetCompleted", "failed", "canceled", "paymentSheetFailed"
 
                 if (result.paymentResult === "completed" || result.paymentResult === "paymentSheetCompleted") {
-                    console.log("✅ [StripePaymentSheet] Payment completed successfully");
                     const paymentIntentId = clientSecret.split("_secret_")[0];
-                    console.log("✅ [StripePaymentSheet] Extracted payment intent ID:", paymentIntentId);
                     if (onPaymentSuccess) {
                         onPaymentSuccess(paymentIntentId);
                     }
                 } else if (result.paymentResult === "failed") {
-                    console.log("❌ [StripePaymentSheet] Payment failed");
 
                     // Try to get more detailed error information
                     const errorDetails = result.error || {};
@@ -191,7 +153,6 @@ export default function StripePaymentSheet({
                         onPaymentError(new Error(errorMessage));
                     }
                 } else if (result.paymentResult === "canceled") {
-                    console.log("⚠️ [StripePaymentSheet] Payment canceled by user");
                     if (onPaymentCancel) {
                         onPaymentCancel();
                     }
@@ -216,9 +177,8 @@ export default function StripePaymentSheet({
                 }
             } else {
                 // Web: Redirect to Stripe Checkout
-                console.log("🌐 [StripePaymentSheet] Redirecting to Stripe Checkout (Web)");
 
-                // For web, we'll redirect to a Stripe Checkout URL
+                // Redirect web users to Stripe Checkout.
                 // This is a simplified approach for web browsers
                 const stripeCheckoutUrl = `https://checkout.stripe.com/pay/${clientSecret}`;
 
@@ -234,7 +194,6 @@ export default function StripePaymentSheet({
                         if (newWindow.closed) {
                             clearInterval(checkClosed);
                             // Payment completed (user closed window)
-                            console.log("✅ [StripePaymentSheet] Payment window closed - assuming completed");
                             const paymentIntentId = clientSecret.split("_secret_")[0];
                             if (onPaymentSuccess) {
                                 onPaymentSuccess(paymentIntentId);
@@ -285,7 +244,6 @@ export default function StripePaymentSheet({
     // Auto-trigger payment when component mounts with client secret
     useEffect(() => {
         if (clientSecret && !isLoading && !error) {
-            console.log("🔄 [StripePaymentSheet] Auto-triggering payment");
             handlePayment();
         }
     }, [clientSecret]);

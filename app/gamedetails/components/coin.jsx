@@ -45,7 +45,7 @@ export const Coin = ({
      * - First batch size = firstBatchSize (or 3 if rule missing)
      * - Next batches size = nextBatchSize (or same as first / 3 fallback)
      *
-     * IMPORTANT: Rewards are NOT hardcoded. We sum the actual per-task rewards:
+     * Rewards are NOT hardcoded. We sum the actual per-task rewards:
      * - coins: `goal.coinReward`
      * - xp: `goal.xpReward`
      */
@@ -378,7 +378,6 @@ export const Coin = ({
                 // Don't throw error - reward was still claimed successfully
             }
 
-            // Show success message with better UI
             setShowSuccessMessage(true);
 
             // Auto-hide success message after 5 seconds
@@ -465,8 +464,6 @@ export const Coin = ({
                     />
                 </div>
 
-                {/* --- **MODIFIED** Progress Bar --- */}
-                {/* MODIFIED: Increased left and right padding to shorten the bar's length */}
                 <div className="absolute top-[90px] left-6 mt-2 right-6">
                     <div
                         className="relative w-full"
@@ -497,7 +494,6 @@ export const Coin = ({
                         </div>
                     </div>
                 </div>
-                {/* --- End of Modified Progress Bar --- */}
 
                 <button
                     onClick={() => {

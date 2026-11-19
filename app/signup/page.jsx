@@ -124,14 +124,6 @@ const SignUp = () => {
   };
 
 
-  // useEffect(() => {
-  //   let timer;
-  //   if (isOtpSent && countdown > 0 && !isMobileVerified) {
-  //     timer = setTimeout(() => setCountdown(countdown - 1), 1000);
-  //   }
-  //   return () => clearTimeout(timer);
-  // }, [isOtpSent, countdown, isMobileVerified]);
-
   // ============================================================
   // CLOUDFLARE TURNSTILE - MANUAL RENDERING FOR CLIENT-SIDE NAVIGATION
   // ============================================================
@@ -149,7 +141,7 @@ const SignUp = () => {
           setIsTurnstileLoading(true);
           const widgetId = window.turnstile.render(turnstileRef.current, {
             sitekey: process.env.NEXT_PUBLIC_TURNSTILE_SITE_KEY || '1x00000000000000000000AA',
-            callback: (token) => { setTurnstileToken(token); setIsTurnstileLoading(false); console.log('✅ Turnstile verified:', token); },
+            callback: (token) => { setTurnstileToken(token); setIsTurnstileLoading(false);  },
             'error-callback': () => { setTurnstileToken(null); setIsTurnstileLoading(false); console.error('❌ Turnstile error'); },
             'expired-callback': () => { setTurnstileToken(null); setIsTurnstileLoading(true); console.warn('⏰ Turnstile token expired'); },
             theme: 'dark',
@@ -242,59 +234,6 @@ const SignUp = () => {
     }
   };
 
-  // const handleSendOtp = async () => {
-  //   setError({});
-  //   if (!formData.mobile.trim() || (countryCode === "+91" && !/^[6-9]\d{9}$/.test(formData.mobile))) {
-  //     setError({ mobile: "Please enter a valid 10-digit Indian mobile number." });
-  //     return;
-  //   }
-  //   setIsLoadingss(true);
-  //   try {
-  //     await sendOtp(`${countryCode}${formData.mobile}`);
-  //     setIsOtpSent(true);
-  //     setCountdown(60); // Reset timer
-  //     setTimeout(() => otpInputs.current[0]?.focus(), 100); // Focus the first OTP box
-  //   } catch (err) {
-  //     setError({ mobile: err.message || "Failed to send OTP. Please try again." });
-  //   } finally {
-  //     setIsLoadingss(false);
-  //   }
-  // };
-
-  // const handleResendOtp = async () => {
-  //   if (countdown > 0) return;
-  //   setIsResending(true);
-  //   try {
-  //     await sendOtp(`${countryCode}${formData.mobile}`);
-  //     setFormData(prev => ({ ...prev, otp: new Array(4).fill("") })); // Clear old OTP
-  //     setCountdown(60);
-  //     setError({});
-  //     otpInputs.current[0]?.focus();
-  //   } catch (err) {
-  //     setError({ otp: err.message || "Failed to resend OTP." });
-  //   } finally {
-  //     setIsResending(false);
-  //   }
-  // };
-
-  // const handleVerifyOtp = async () => {
-  //   const otpCode = formData.otp.join('');
-  //   if (otpCode.length < 4) {
-  //     setError({ otp: "Please enter the full 4-digit code." });
-  //     return;
-  //   }
-  //   setIsLoadings(true);
-  //   try {
-  //     await verifyOtp(`${countryCode}${formData.mobile}`, otpCode);
-  //     setIsMobileVerified(true);
-  //     setError({});
-  //   } catch (err) {
-  //     setError({ otp: err.message || "An unknown verification error occurred." });
-  //   } finally {
-  //     setIsLoadings(false);
-  //   }
-  // }
-
 
   const handleSubmit = async (e) => {
     e.preventDefault();
@@ -386,7 +325,7 @@ const SignUp = () => {
         onRegistrationComplete();
       }
 
-      // CHANGE: The AuthProvider now handles the redirect.
+      // AuthProvider handles the redirect.
       // We only need to handle the error case here.
       if (!result.ok) {
         const backendError = result?.error;
@@ -444,31 +383,6 @@ const SignUp = () => {
     router.push('/login');
   };
 
-  // const handleSendOtp = async () => {
-  //   setError({});
-  //   const fullNumber = `${countryCode}${formData.mobile}`;
-
-  //   setIsLoadingss(true);
-  //   try {
-  //     // 1. Check Backend if number is used
-  //     // const check = await fetch('/api/auth/check-availability', {
-  //     //   method: 'POST',
-  //     //   headers: { 'Content-Type': 'application/json' },
-  //     //   body: JSON.stringify({ mobile: fullNumber })
-  //     // });
-  //     // const checkData = await check.json();
-  //     // if (!check.ok) throw new Error(checkData.message);
-
-  //     // 2. If free, send Firebase OTP
-  //     await sendFirebaseOtp(fullNumber);
-  //     setIsOtpSent(true);
-  //     setCountdown(180); // Start 3-minute timer
-  //   } catch (err) {
-  //     setError({ mobile: err.message });
-  //   } finally {
-  //     setIsLoadingss(false);
-  //   }
-  // };
   const handleSendOtp = async () => {
     setError({});
     const fullNumber = `${countryCode}${formData.mobile}`;
@@ -547,7 +461,7 @@ const SignUp = () => {
                 setIsTurnstileLoading(true);
                 const widgetId = window.turnstile.render(turnstileRef.current, {
                   sitekey: process.env.NEXT_PUBLIC_TURNSTILE_SITE_KEY || '1x00000000000000000000AA',
-                  callback: (token) => { setTurnstileToken(token); setIsTurnstileLoading(false); console.log('✅ Turnstile verified:', token); },
+                  callback: (token) => { setTurnstileToken(token); setIsTurnstileLoading(false);  },
                   'error-callback': () => { setTurnstileToken(null); setIsTurnstileLoading(false); console.error('❌ Turnstile error'); },
                   'expired-callback': () => { setTurnstileToken(null); setIsTurnstileLoading(true); console.warn('⏰ Turnstile token expired'); },
                   theme: 'dark',

@@ -37,25 +37,20 @@ function LoginPageContent() {
   useEffect(() => {
     const googleError = searchParams.get("googleError");
     const accountStatus = searchParams.get("accountStatus");
-    console.log("🔑 [LoginPage] searchParams changed →", { googleError, accountStatus });
 
     if (googleError) {
       const decoded = decodeURIComponent(googleError);
-      console.log("🔑 [LoginPage] googleError found → decoded:", decoded);
       setError({ form: decoded });
     } else {
-      console.log("🔑 [LoginPage] No googleError in searchParams");
     }
 
     if (accountStatus) {
-      console.log("🔑 [LoginPage] accountStatus found:", accountStatus);
       setAccountStatusError(accountStatus);
     }
 
     if (googleError || accountStatus) {
       // Clean the URL so error doesn't persist on refresh
       window.history.replaceState({}, "", "/login");
-      console.log("🔑 [LoginPage] URL cleaned to /login");
     }
   }, [searchParams]);
 
@@ -144,7 +139,6 @@ function LoginPageContent() {
             callback: (token) => {
               setTurnstileToken(token);
               setIsTurnstileLoading(false);
-              console.log('✅ Turnstile verified:', token);
             },
             'error-callback': () => {
               setTurnstileToken(null);
@@ -333,10 +327,6 @@ function LoginPageContent() {
   };
 
   const handleSocialLogin = async (provider) => {
-    console.log("🔐 [Login] handleSocialLogin called:", {
-      provider,
-      isNative: Capacitor.isNativePlatform(),
-    });
 
     setIsRedirecting(true);
     const backendUrl = BASE_URL;
@@ -355,31 +345,22 @@ function LoginPageContent() {
         // Also pass platform=mobile so backend knows it's a mobile app
         const authUrl = `${backendUrl}/api/auth/${provider}?platform=mobile&callbackUrl=${encodeURIComponent(deepLinkCallback)}&webCallbackUrl=${encodeURIComponent(webCallbackUrl)}`;
 
-        console.log("🔗 [Login] Opening OAuth with mobile callback:", {
-          authUrl,
-          deepLinkCallback,
-
-          webCallbackUrl,
-        });
 
         // Use the Capacitor Browser plugin to open the auth URL.
         // This displays a secure, temporary browser window over the app.
         await Browser.open({ url: authUrl });
-        console.log("✅ [Login] Browser opened for OAuth");
 
         // Listen for browser navigation events to detect when callback URL is hit
         let browserListener = null;
 
         // Try to listen for browser page load events
-        // Note: Capacitor Browser plugin may not support this, so we'll also use a fallback
+        // Use a fallback if the Capacitor Browser plugin is unsupported.
         try {
           browserListener = Browser.addListener('browserPageLoaded', () => {
-            console.log("📄 [Login] Browser page loaded");
 
             // The 'browserPageLoaded' event doesn't carry a URL.
             // The /auth/callback page is responsible for closing the browser
             // and redirecting back to the app via a deep link.
-            // We just log that a page loaded for debugging.
           });
         } catch (listenerError) {
           console.warn("⚠️ [Login] Browser page load listener not available:", listenerError);
@@ -388,7 +369,6 @@ function LoginPageContent() {
         // Add a listener to hide the loading overlay if the user
         // manually closes the browser window without logging in.
         Browser.addListener('browserFinished', () => {
-          console.log("⚠️ [Login] Browser closed by user");
           setIsRedirecting(false);
           // Remove listener if it was added
           if (browserListener) {
@@ -410,10 +390,6 @@ function LoginPageContent() {
 
       const authUrl = `${backendUrl}/api/auth/${provider}?callbackUrl=${encodeURIComponent(webCallbackUrl)}`;
 
-      console.log("🔗 [Login] Opening OAuth with web callback:", {
-        authUrl,
-        webCallbackUrl,
-      });
 
       window.location.href = authUrl;
     }
@@ -488,7 +464,6 @@ function LoginPageContent() {
                   callback: (token) => {
                     setTurnstileToken(token);
                     setIsTurnstileLoading(false);
-                    console.log('✅ Turnstile verified:', token);
                   },
                   'error-callback': () => {
                     setTurnstileToken(null);

@@ -60,7 +60,7 @@ export const RaceModal = ({ isOpen, isAnimating, onClose, token }) => {
             achievementText,
             labels: { junior: JUNIOR_POS, mid: MID_POS, senior: SENIOR_POS }
         };
-    }, [xpCurrent, tiers]); // Added 'tiers' as a dependency
+    }, [xpCurrent, tiers]);
 
     return (
         <>

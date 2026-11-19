@@ -21,10 +21,10 @@ const ResetPasswordComponent = () => {
   const [showPassword1, setShowPassword1] = useState(false);
   const [showPassword2, setShowPassword2] = useState(false);
 
-  // ✅ Success Modal State
+  // Success modal state
   const [showSuccessModal, setShowSuccessModal] = useState(false);
 
-  // ✅ Read token
+  // Read token
   useEffect(() => {
     const tokenFromUrl = searchParams.get("token");
     if (!tokenFromUrl) {
@@ -64,7 +64,7 @@ const ResetPasswordComponent = () => {
     };
   }, [searchParams]);
 
-  // ✅ Validation logic
+  // Validation logic
   const validatePasswords = (pw = newPassword, cpw = confirmPassword) => {
     const errs = {};
 
@@ -100,7 +100,7 @@ const ResetPasswordComponent = () => {
     confirmPassword &&
     Object.keys(errors).length === 0;
 
-  // ✅ Submit handler
+  // Submit handler
   const handleResetPassword = async (e) => {
     e.preventDefault();
 
@@ -115,7 +115,7 @@ const ResetPasswordComponent = () => {
     try {
       await resetPassword(token, newPassword);
 
-      // ✅ Show success modal (NO auto redirect)
+      // Show success modal without auto-redirect.
       setShowSuccessModal(true);
 
     } catch (error) {
@@ -145,7 +145,7 @@ const ResetPasswordComponent = () => {
               Enter your new password below to finish resetting.
             </p>
 
-            {/* ✅ NEW PASSWORD */}
+            {/* New password */}
             <div className="mb-3">
               <label className="text-neutral-400 text-[14px]">New Password</label>
 
@@ -159,19 +159,18 @@ const ResetPasswordComponent = () => {
                   placeholder="Enter new password"
                 />
 
-                {/* ✅ SVG ICONS */}
                 <span
                   className="absolute right-4 w-5 h-5 cursor-pointer flex items-center justify-center"
                   onClick={() => setShowPassword1(!showPassword1)}
                 >
                   {showPassword1 ? (
-                    // 👁️ SHOW PASSWORD
+                    // Show password
                     <svg width="17" height="17" viewBox="0 0 20 20" fill="none">
                       <path d="M10 12c1.1 0 2-.9 2-2s-.9-2-2-2-2 .9-2 2 .9 2 2 2z" stroke="#d3d3d3" strokeWidth="1.2" />
                       <path d="M10 4C5.5 4 1.73 7.11 1 10c.73 2.89 4.5 6 9 6s8.27-3.11 9-6c -.73-2.89-4.5-6-9-6z" stroke="#d3d3d3" strokeWidth="1.2" />
                     </svg>
                   ) : (
-                    // 👁️‍🗨️ HIDE PASSWORD
+                    // Hide password
                     <svg width="17" height="17" viewBox="0 0 20 20" fill="none">
                       <path d="M10 12c1.1 0 2-.9 2-2s-.9-2-2-2-2 .9-2 2 .9 2 2 2z" stroke="#d3d3d3" strokeWidth="1.2" />
                       <path d="M10 4C5.5 4 1.73 7.11 1 10c .73 2.89 4.5 6 9 6s8.27-3.11 9-6c-.73 -2.89-4.5-6-9-6z" stroke="#d3d3d3" strokeWidth="1.2" />
@@ -186,7 +185,6 @@ const ResetPasswordComponent = () => {
               )}
             </div>
 
-            {/* ✅ CONFIRM PASSWORD */}
             <div className="mb-3">
               <label className="text-neutral-400 text-[14px]">Confirm Password</label>
 
@@ -200,7 +198,6 @@ const ResetPasswordComponent = () => {
                   placeholder="Confirm password"
                 />
 
-                {/* ✅ SVG ICONS */}
                 <span
                   className="absolute right-4 w-5 h-5 cursor-pointer flex items-center justify-center"
                   onClick={() => setShowPassword2(!showPassword2)}
@@ -263,7 +260,6 @@ const ResetPasswordComponent = () => {
         </div>
       </div>
 
-      {/* ✅ SUCCESS MODAL */}
       {showSuccessModal && (
         <div className="fixed inset-0 flex justify-center items-center bg-black/40 backdrop-blur-sm">
           <div className="w-[280px] rounded-[15px] p-4 [background:radial-gradient(50%_50%_at_50%_50%,rgba(140,227,140,1)_0%,rgba(6,9,78,1)_100%)]">

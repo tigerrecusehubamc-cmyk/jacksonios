@@ -4,7 +4,6 @@ import { useSelector, useDispatch } from "react-redux";
 import { useRouter } from "next/navigation";
 import Image from "next/image";
 import { fetchGamesBySection } from "@/lib/redux/slice/gameSlice";
-// Removed getAgeGroupFromProfile and getGenderFromProfile - now passing user object directly
 
 const RecommendationCard = React.memo(({ card, onCardClick }) => {
     const [imageError, setImageError] = useState(false);
@@ -128,7 +127,7 @@ export const ListGame = () => {
     const hasAnyGames = allSectionGames.length > 0;
     const anySectionStatus = Object.values(gamesBySectionStatus || {}).some(status => status === 'loading');
 
-    // Optimized: Pre-compute games data with both API games and downloaded games
+    // Pre-compute games data with both API games and downloaded games
     const recommendationCards = useMemo(() => {
         const allGames = [];
 
@@ -214,7 +213,7 @@ export const ListGame = () => {
         return allGames;
     }, [allSectionGames, inProgressGames, gamesBySection]);
 
-    // Optimized: Memoized game click handler
+    // Memoized game click handler
     const handleGameClick = useCallback((game) => {
 
         // Clear Redux state BEFORE navigation to prevent showing old data
@@ -290,7 +289,7 @@ export const ListGame = () => {
         });
     }, [dispatch, gamesBySection, gamesBySectionStatus, availableUiSections, userProfile]);
 
-    // NOTE: this screen intentionally does NOT force-refresh sections on mount,
+    // this screen intentionally does NOT force-refresh sections on mount,
     // focus, or visibilitychange. Doing so fired 10+ concurrent section fetches
     // (5 sections x mount + 100ms force + focus/visibility) whose combined
     // payloads and re-renders, together with eager full-size image decoding,
@@ -311,10 +310,8 @@ export const ListGame = () => {
         }
     }, [anySectionStatus]);
 
-    // REMOVED: Enhanced loading state for better Android UX - show content immediately
     // Games will load in background without blocking UI
 
-    // REMOVED: Error state handling for better Android UX - show content immediately
     // Users can still interact with the app even if games fail to load
 
     return (

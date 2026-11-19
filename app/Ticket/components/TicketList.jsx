@@ -196,13 +196,7 @@ export const TicketList = () => {
         router.push("/Ticket");
     }, [router]);
 
-    const handleTicketClick = useCallback((ticketId) => {
-        // Ticket details page removed - no action needed
-        // Only log in development
-        if (process.env.NODE_ENV === 'development') {
-            console.log('Ticket clicked:', ticketId);
-        }
-    }, []);
+    const handleTicketClick = useCallback(() => {}, []);
 
     const handleRetry = useCallback(() => {
         setRetryCount(prev => prev + 1);

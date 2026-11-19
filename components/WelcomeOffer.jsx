@@ -183,12 +183,10 @@ export const WelcomeOffer = () => {
           background: 'linear-gradient(135deg, rgba(121,32,207,1) 0%, rgba(168,50,184,1) 50%, rgba(205,73,153,1) 100%)'
         }}
       >
-        {/* --- ADDED THIS SECTION --- */}
-        {/* This div positions the SVG label at the top-center of the component, as per the Figma design. */}
+        {/* Position the SVG label at the top center. */}
         <div className="absolute top-[-2px] left-1/2 -translate-x-1/2 z-10">
           <WelcomeOfferLabel />
         </div>
-        {/* --- END OF ADDED SECTION --- */}
 
         <div className="absolute w-full h-[245px] top-0 left-0">
           <div className="absolute w-full h-[200px] top-0 left-0 px-5">
@@ -375,7 +373,7 @@ export const WelcomeOffer = () => {
               height={109}
             />
 
-            {/* Removed big circular countdown timer per request */}
+            {/* Use a compact countdown timer. */}
 
             <button
               className="absolute w-8 h-8 top-[-4px] right-[-4px] z-20 cursor-pointer hover:opacity-80 transition-opacity duration-200 rounded-tr-lg rounded-bl-lg overflow-hidden flex items-center justify-center"

@@ -31,7 +31,6 @@ export const SurveyListSection = ({ onSurveyClick }) => {
         if (!token) return;
 
         const handleFocus = () => {
-            console.log("🔄 [SurveyListSection] App focused - refreshing surveys to get admin updates");
             dispatch(fetchSurveys({ token, force: true, background: true, params: { limit: 50 } }));
         };
 
@@ -41,7 +40,6 @@ export const SurveyListSection = ({ onSurveyClick }) => {
         // Also listen for visibility change (tab/app visibility)
         const handleVisibilityChange = () => {
             if (!document.hidden && token) {
-                console.log("🔄 [SurveyListSection] App visible - refreshing surveys to get admin updates");
                 dispatch(fetchSurveys({ token, force: true, background: true, params: { limit: 50 } }));
             }
         };
@@ -54,7 +52,6 @@ export const SurveyListSection = ({ onSurveyClick }) => {
         };
     }, [token, dispatch]);
     const handleSurveyClick = (survey) => {
-        console.log('Survey clicked:', survey.title);
         // Directly redirect to clickUrl from survey response
         if (survey.clickUrl) {
             // Open in new tab/window

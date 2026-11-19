@@ -17,10 +17,6 @@ export const ActionButtons = ({
     nextMilestone = null,
     totalSteps = 0,
 }) => {
-    // Debug logging helper
-    const logAction = (label, data) => {
-        console.log(`[🔘 ACTION] ${label}`, data);
-    };
 
     const getButtonText = () => {
         if (!isJoined) {
@@ -42,14 +38,8 @@ export const ActionButtons = ({
 
     const handleClick = () => {
         if (!isJoined) {
-            logAction("Join Button Clicked", { timestamp: new Date().toISOString() });
             onJoin?.();
         } else if (hasAvailableRewards && availableRewards.length > 0) {
-            logAction("Claim All Button Clicked", {
-                availableRewardsCount: availableRewards.length,
-                totalXP: availableRewards.reduce((sum, r) => sum + (r.xpReward || 0), 0),
-                timestamp: new Date().toISOString()
-            });
             onClaimAll?.();
         }
     };

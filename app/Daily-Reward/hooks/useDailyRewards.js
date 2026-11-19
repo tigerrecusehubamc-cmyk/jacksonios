@@ -74,7 +74,7 @@ export const useDailyRewards = () => {
             const cacheTime = parsedData.cacheTime;
             const now = Date.now();
 
-            // Use cache if less than 2 minutes old (reduced from 5 minutes for better freshness)
+            // Use cached data when it is under two minutes old.
             if (now - cacheTime < 2 * 60 * 1000) {
               const cachedWeekData = parsedData.data;
               setWeekData(cachedWeekData);

@@ -23,9 +23,7 @@ export const MilestoneCelebration = ({ milestones = [], onClose }) => {
             return () => clearTimeout(timer);
         }
 
-        // Keep the component's local copy in sync when the parent dismisses
-        // the celebration. Previously the stale local milestone kept the
-        // overlay mounted after "Tap to continue" was pressed.
+        // Clear local milestones when the parent dismisses the celebration.
         setVisibleMilestones([]);
         setCurrentIndex(0);
     }, [milestones, onClose]);

@@ -85,7 +85,7 @@ const RacePage = () => {
         fetchXPTierData();
     }, [token]);
 
-    // OPTIMIZED: Memoize progress data from API response with real-time XP updates
+    // Memoize progress data from API response with real-time XP updates
     const progressData = useMemo(() => {
         if (!xpTierData) {
             return {

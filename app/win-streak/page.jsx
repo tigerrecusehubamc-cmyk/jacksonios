@@ -5,7 +5,6 @@ import { useSelector, useDispatch } from "react-redux";
 import { onStreakMilestone } from "@/lib/adjustService";
 import { Capacitor } from "@capacitor/core";
 import { fetchStreakStatus } from "@/lib/redux/slice/streakSlice";
-// import { getStreakHistory, getStreakLeaderboard } from "@/lib/api"; // commented — /api/streak/status now provides all data
 import { TitleSection } from "./components/TitleSection";
 import { ProgressSection } from "./components/ProgressSection";
 import { RewardModal } from "./components/RewardModal";
@@ -47,8 +46,6 @@ export default function WinStreakPage() {
     const [showRewardModal, setShowRewardModal] = useState(false);
     const [showInfoModal, setShowInfoModal] = useState(false);
     const [rewardData, setRewardData] = useState(null);
-    // const [leaderboard, setLeaderboard] = useState([]); // commented — not used
-    // const [milestones, setMilestones] = useState([]); // commented — using streakTree from /api/streak/status
 
     // Ref for scrollable container
     const scrollContainerRef = useRef(null);
@@ -126,13 +123,6 @@ export default function WinStreakPage() {
         return () => clearTimeout(retryTimer);
     }, [status]);
 
-    // commented — history/leaderboard no longer needed, /api/streak/status provides all data
-    // useEffect(() => {
-    //     if (status === 'succeeded' && currentStreak !== undefined) {
-    //         loadAdditionalData();
-    //     }
-    // }, [status, currentStreak]);
-
     // Scroll to bottom when page loads/navigates
     useEffect(() => {
         // Wait for content to render, then scroll to bottom
@@ -197,9 +187,6 @@ export default function WinStreakPage() {
         })();
     }, [currentStreak, streakTree]);
 
-    // commented — replaced by /api/streak/status which returns streakTree + rewards directly
-    // const loadAdditionalData = async () => { ... };
-    // const getRewardFromMilestones = (day) => { ... };
 
     // Check for milestone rewards using streakTree from /api/streak/status
     useEffect(() => {

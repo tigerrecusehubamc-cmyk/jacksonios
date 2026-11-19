@@ -22,12 +22,12 @@ const MostPlayedGames = () => {
     const sectionTimestamp = useSelector((state) => state.games.gamesBySectionTimestamp[sectionName]);
     const { details: userProfile } = useSelector((state) => state.profile);
 
-    // OPTIMIZED: Use section-specific games data
+    // Use section-specific games data
     const allGames = useMemo(() => {
         return mostPlayedGames;
     }, [mostPlayedGames]);
 
-    // OPTIMIZED: Map games using normalizer for both besitos and bitlab (coins + total XP from tasks)
+    // Map games using normalizer for both besitos and bitlab (coins + total XP from tasks)
     const filteredGames = useMemo(() => {
         return allGames.map(game => {
             // Normalize game data for both besitos and bitlab
@@ -38,7 +38,7 @@ const MostPlayedGames = () => {
             const displayXP = Number.isFinite(totalXP) ? Math.round(totalXP) : 0;
             const category = normalizeGameCategory(game);
 
-            // Get optimized image - ensure we have a valid URL (not empty string)
+            // Use a valid image URL.
             const getOptimizedImage = () => {
                 const candidates = [
                     images.square_image,
@@ -73,7 +73,7 @@ const MostPlayedGames = () => {
         });
     }, [allGames]);
 
-    // OPTIMIZED: Reduced image preloading for faster initial render
+    // Reduced image preloading for faster initial render
     useEffect(() => {
         if (filteredGames.length > 0) {
             // Only preload first game for immediate display
@@ -188,7 +188,7 @@ const MostPlayedGames = () => {
         };
     }, [dispatch, sectionName]);
 
-    // OPTIMIZED: Memoize localStorage operations to prevent unnecessary writes
+    // Memoize localStorage operations to prevent unnecessary writes
     const handleStoreGamesData = useCallback((games) => {
         try {
             localStorage.setItem('featuredGamesData', JSON.stringify(games));

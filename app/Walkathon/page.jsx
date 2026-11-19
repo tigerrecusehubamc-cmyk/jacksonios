@@ -59,48 +59,21 @@ export default function WalkathonPage() {
         setNewMilestones([]);
     }, []);
 
-    // Debug logging helper - useCallback to prevent recreation
-    const logWalkathon = useCallback((label, data) => {
-        console.log(`[🚶 WALKATHON] ${label}`, data);
-    }, []);
-
-    // Log component mount/unmount
-    useEffect(() => {
-        logWalkathon("Component Mounted", { token: !!token, user: user?.id || "N/A" });
-        return () => {
-            logWalkathon("Component Unmounted", {});
-        };
-    }, [logWalkathon, token, user?.id]);
 
     // Load walkathon status
     const loadWalkathonStatus = useCallback(async () => {
         if (!token) {
-            logWalkathon("Status Load Skipped", { reason: "No token" });
             return;
         }
 
         try {
-            logWalkathon("Loading Status", { timestamp: new Date().toISOString() });
             // Don't set loading=true - we use cached data, so don't show loading state
             setError(null);
 
             const response = await getWalkathonStatus(token);
-            logWalkathon("Status API Response", { response });
 
             // Check if API returned an error
             if (response.success === false) {
-                logWalkathon("❌ API Error Response", {
-                    success: response.success,
-                    error: response.error,
-                    message: response.message,
-                    status: response.status,
-                    body: response.body,
-                    troubleshooting: [
-                        "Check backend logs for errors",
-                        "Verify API endpoint is working",
-                        "Check authentication token is valid"
-                    ]
-                });
 
                 console.error("Walkathon API error:", response);
                 setIsEligible(false);
@@ -113,19 +86,8 @@ export default function WalkathonPage() {
             if (response.success && response.data) {
                 const { data } = response;
 
-                logWalkathon("📥 Full Status Response Structure", {
-                    hasSuccess: response.success,
-                    hasData: !!response.data,
-                    dataKeys: Object.keys(data || {}),
-                    hasActiveWalkathon: data.hasActiveWalkathon
-                });
 
                 if (data.hasActiveWalkathon) {
-                    logWalkathon("✅ Active Walkathon Found", {
-                        walkathonId: data.walkathon?.id,
-                        walkathonTitle: data.walkathon?.title,
-                        eligibility: data.eligibility?.isEligible
-                    });
 
                     setIsEligible(data.eligibility?.isEligible || false);
                     setWalkathon(data.walkathon);
@@ -135,16 +97,11 @@ export default function WalkathonPage() {
                     setIsJoined(hasProgress);
                     
                     if (hasProgress) {
-                        logWalkathon("User Has Progress", {
-                            totalSteps: data.userProgress.progress?.totalSteps,
-                            milestonesReached: data.userProgress.progress?.milestonesReached?.length || 0
-                        });
 
                         setProgress(data.userProgress.progress);
                         setUserRank(data.userProgress.userRank);
                         setTimeRemaining(data.userProgress.timeRemaining);
                     } else {
-                        logWalkathon("User Not Joined Yet", {});
                     }
 
                     // Save to cache
@@ -172,20 +129,11 @@ export default function WalkathonPage() {
                         await loadProgress();
                     }
                 } else {
-                    logWalkathon("❌ No Active Walkathon", {
-                        hasActiveWalkathon: data.hasActiveWalkathon,
-                        message: data.message,
-                        eligibility: data.eligibility
-                    });
 
                     setIsEligible(false);
                     setError(data.message || data.eligibility?.reason || "No active walkathon found.");
                 }
             } else {
-                logWalkathon("❌ Unexpected Response Structure", {
-                    hasSuccess: response?.success,
-                    hasData: !!response?.data
-                });
                 setIsEligible(false);
                 setError("Invalid response from server.");
             }
@@ -194,28 +142,21 @@ export default function WalkathonPage() {
             setError(err.message || "Failed to load walkathon.");
             setIsEligible(false);
         }
-    }, [token, logWalkathon]);
+    }, [token]);
 
     // Load user progress
     const loadProgress = useCallback(async () => {
         if (!token) {
-            logWalkathon("Progress Load Skipped", { reason: "No token" });
             return;
         }
 
         try {
-            logWalkathon("Loading Progress", { timestamp: new Date().toISOString() });
             const response = await getWalkathonProgress(token);
-            logWalkathon("Progress API Response", { response });
 
             if (response.success && response.data) {
                 const { data } = response;
 
                 if (data.hasProgress) {
-                    logWalkathon("Progress Updated", {
-                        totalSteps: data.progress?.totalSteps || data.progress?.totalStepsCompleted || 0,
-                        milestonesReached: data.progress?.milestonesReached?.length || 0
-                    });
 
                     setProgress(data.progress);
                     setUserRank(data.userRank);
@@ -238,37 +179,28 @@ export default function WalkathonPage() {
                         }
                     } catch (_e) {}
                 } else {
-                    logWalkathon("No Progress Found", { userNotJoined: true });
                     setIsJoined(false);
                 }
             }
         } catch (err) {
-            logWalkathon("Progress Load Error", { error: err.message });
             if (err.message?.includes("not joined") || err.message?.includes("not found")) {
                 setIsJoined(false);
             }
         }
-    }, [token, logWalkathon]);
+    }, [token]);
 
     // Load leaderboard
     const loadLeaderboard = useCallback(async () => {
         if (!token) {
-            logWalkathon("Leaderboard Load Skipped", { reason: "No token" });
             return;
         }
 
         try {
-            logWalkathon("Loading Leaderboard", { timestamp: new Date().toISOString() });
             const response = await getWalkathonLeaderboard(token);
-            logWalkathon("Leaderboard API Response", { response });
 
             if (response.success && response.data) {
                 const { data } = response;
 
-                logWalkathon("Leaderboard Updated", {
-                    totalParticipants: data.totalParticipants,
-                    leaderboardEntries: data.leaderboard?.length || 0
-                });
 
                 setLeaderboard(data.leaderboard || []);
 
@@ -295,37 +227,27 @@ export default function WalkathonPage() {
                 } catch (_e) {}
             }
         } catch (err) {
-            logWalkathon("Leaderboard Load Error", { error: err.message });
         }
-    }, [token, logWalkathon, walkathon]);
+    }, [token, walkathon]);
 
     // Join walkathon handler
     const handleJoin = useCallback(async () => {
         if (!token) {
-            logWalkathon("Join Skipped", { reason: "No token" });
             return;
         }
         if (isJoining) {
-            logWalkathon("Join Skipped", { reason: "Already joining" });
             return;
         }
 
         try {
-            logWalkathon("Joining Walkathon", { timestamp: new Date().toISOString() });
             setIsJoining(true);
             setError(null);
             setLoading(true); // Show loading state while all data loads
 
             const response = await joinWalkathon(token);
-            logWalkathon("Join API Response", { response });
 
             if (response.success === false) {
                 const errorMessage = response.error || response.message || response.body?.error || "Failed to join walkathon";
-                logWalkathon("Join Failed", {
-                    message: errorMessage,
-                    status: response.status,
-                    body: response.body
-                });
                 setError(errorMessage);
                 setLoading(false);
                 return;
@@ -335,10 +257,6 @@ export default function WalkathonPage() {
                 const { data } = response;
 
                 if (data.success) {
-                    logWalkathon("Join Success, Loading All Data", {
-                        totalSteps: data.progress?.totalSteps || 0,
-                        message: data.message
-                    });
 
                     // Clear cache to force fresh fetch
                     localStorage.removeItem("walkathon_cache");
@@ -350,53 +268,37 @@ export default function WalkathonPage() {
                     // Now set joined = true after all data is loaded
                     setIsJoined(true);
                     setLoading(false);
-                    logWalkathon("Join Complete - All Data Loaded, Showing Main Screen", {});
                 } else {
-                    logWalkathon("Join Failed", { message: data.message });
                     setError(data.message || "Failed to join walkathon");
                     setLoading(false);
                 }
             }
         } catch (err) {
-            logWalkathon("Join Error", { error: err.message });
             setError(err.message || "Failed to join walkathon");
             setLoading(false);
         } finally {
             setIsJoining(false);
         }
-    }, [token, isJoining, logWalkathon, loadProgress, loadLeaderboard]);
+    }, [token, isJoining, loadProgress, loadLeaderboard]);
 
     // Sync steps from HealthKit
     const handleStepsSynced = useCallback(async (stepData) => {
         if (!token) {
-            logWalkathon("Sync Skipped", { reason: "No token" });
             return;
         }
         if (!isJoined) {
-            logWalkathon("Sync Skipped", { reason: "User not joined" });
             return;
         }
 
         try {
-            logWalkathon("Syncing Steps", {
-                steps: stepData.steps,
-                date: stepData.date,
-                source: stepData.source
-            });
 
             setIsSyncing(true);
             setError(null);
 
             const response = await syncWalkathonSteps(stepData, token);
-            logWalkathon("Sync API Response", { response });
 
             if (response.success === false) {
                 const errorMessage = response.error || response.message || response.body?.error || "Failed to sync steps";
-                logWalkathon("Sync Failed", {
-                    message: errorMessage,
-                    status: response.status,
-                    body: response.body
-                });
                 setError(errorMessage);
                 return response;
             }
@@ -405,19 +307,11 @@ export default function WalkathonPage() {
                 const { data } = response;
 
                 if (data.success) {
-                    logWalkathon("Sync Success", {
-                        newTotalSteps: data.progress?.totalSteps || data.progress?.totalStepsCompleted || 0,
-                        newMilestonesCount: data.newMilestones?.length || 0
-                    });
 
                     setProgress(data.progress);
 
                     // Show milestone celebration if new milestones reached
                     if (data.newMilestones && data.newMilestones.length > 0) {
-                        logWalkathon("🎉 New Milestones Reached", {
-                            milestones: data.newMilestones,
-                            count: data.newMilestones.length
-                        });
                         setNewMilestones(data.newMilestones);
                     }
 
@@ -427,7 +321,6 @@ export default function WalkathonPage() {
                     await loadLeaderboard();
                     return response;
                 } else {
-                    logWalkathon("Sync Failed", { message: data.message });
                     setError(data.message || "Failed to sync steps");
                     return response;
                 }
@@ -435,61 +328,48 @@ export default function WalkathonPage() {
 
             return response;
         } catch (err) {
-            logWalkathon("Sync Error", { error: err.message });
             setError(err.message || "Failed to sync steps");
             throw err;
         } finally {
             setIsSyncing(false);
         }
-    }, [token, isJoined, logWalkathon, loadProgress, loadLeaderboard]);
+    }, [token, isJoined, loadProgress, loadLeaderboard]);
 
     // Claim reward for a milestone
     const handleClaimReward = useCallback(async (milestone) => {
         if (!token) {
-            logWalkathon("Claim Skipped", { reason: "No token" });
             return;
         }
         if (isClaiming) {
-            logWalkathon("Claim Skipped", { reason: "Already claiming" });
             return;
         }
 
         try {
-            logWalkathon("Claiming Reward", {
-                milestone: typeof milestone === 'number' ? milestone : milestone.stepMilestone || milestone
-            });
 
             setIsClaiming(true);
             setError(null);
 
             const response = await claimWalkathonReward(milestone, token);
-            logWalkathon("Claim API Response", { response });
 
             if (response.success && response.data) {
                 const { data } = response;
 
                 if (data.success) {
-                    logWalkathon("✅ Reward Claimed Successfully", {
-                        reward: data.reward,
-                        xpReward: data.reward?.xpReward || 0
-                    });
 
                     // Clear cache and reload
                     localStorage.removeItem("walkathon_cache");
                     await loadProgress();
                     await loadLeaderboard();
                 } else {
-                    logWalkathon("Claim Failed", { message: data.message });
                     setError(data.message || "Failed to claim reward");
                 }
             }
         } catch (err) {
-            logWalkathon("Claim Error", { error: err.message });
             setError(err.message || "Failed to claim reward");
         } finally {
             setIsClaiming(false);
         }
-    }, [token, isClaiming, logWalkathon, loadProgress, loadLeaderboard]);
+    }, [token, isClaiming, loadProgress, loadLeaderboard]);
 
     // Claim all available rewards
     const handleClaimAll = useCallback(async () => {
@@ -528,23 +408,20 @@ export default function WalkathonPage() {
                     if (cachedJoined !== undefined) setIsJoined(cachedJoined);
                     if (cachedEligible !== undefined) setIsEligible(cachedEligible);
                     
-                    logWalkathon("Loaded from cache", { cacheAge, cachedWalkathon: !!cachedWalkathon });
                 }
             }
         } catch (err) {
             // Cache load failed - continue with API fetch
         }
-    }, [logWalkathon]);
+    }, []);
 
     // Initialize - load data on mount
     useEffect(() => {
         if (token) {
-            logWalkathon("Initializing Walkathon Page", { token: !!token });
             loadWalkathonStatus();
         } else {
-            logWalkathon("Initialization Skipped", { reason: "No token" });
         }
-    }, [token, loadWalkathonStatus, logWalkathon]);
+    }, [token, loadWalkathonStatus]);
 
     // Auto-refresh disabled - using cache system instead for instant load
     // Data refreshes when user performs actions or on app focus
@@ -563,23 +440,6 @@ export default function WalkathonPage() {
     }, [progress]);
 
     const levelInfo = getCurrentLevel();
-
-    // Log render state changes - stable hook at bottom
-    useEffect(() => {
-        logWalkathon("Render State", {
-            loading,
-            isEligible,
-            isJoined,
-            isJoining,
-            isClaiming,
-            isSyncing,
-            hasWalkathon: !!walkathon,
-            hasProgress: !!progress,
-            totalSteps: progress?.totalSteps || progress?.totalStepsCompleted || 0,
-            leaderboardCount: leaderboard.length,
-            userRank
-        });
-    }, [loading, isEligible, isJoined, isJoining, isClaiming, isSyncing, walkathon, progress, leaderboard.length, userRank, logWalkathon]);
 
     // Loading state - show skeleton on initial load or while joining
     if ((loading && !walkathon) || isJoining) {

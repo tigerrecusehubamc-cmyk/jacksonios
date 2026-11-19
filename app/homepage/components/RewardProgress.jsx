@@ -8,10 +8,9 @@ const RewardProgress = ({ stats }) => {
     const router = useRouter();
     const rewardGoal = 60000;
 
-    // OPTIMIZED: Memoize expensive calculations to prevent re-computation
+    // Memoize expensive calculations to prevent re-computation
     const pointsData = useMemo(() => {
         const currentProgress = stats?.currentXP ?? 0;
-        // const currentProgress = 0
 
         const pointsNeeded = Math.max(0, rewardGoal - currentProgress);
         const progressPercentage = Math.min(
@@ -29,7 +28,7 @@ const RewardProgress = ({ stats }) => {
         };
     }, [stats?.currentXP, stats?.tier]);
 
-    // OPTIMIZED: Memoize click handler
+    // Memoize click handler
     const handleHurryBoxClick = useCallback(() => {
         // Navigate to wallet to show balance breakdown and transaction history
         router.push('/Wallet');
