@@ -1,9 +1,13 @@
 import React from "react";
 import Image from "next/image";
+import { useSelector } from "react-redux";
+import { findGameIcon } from "@/lib/transactionDescription";
 
 export const HighestTransctionCard = ({
     id,
     gameName,
+    gameTitle,
+    taskName,
     status,
     coins,
     xpBonus,
@@ -14,6 +18,13 @@ export const HighestTransctionCard = ({
     isAdjustment,
     adjustmentType,
 }) => {
+    // Resolve the game icon from the game name; default icon only if unknown.
+    const gamesBySection = useSelector((state) => state.games?.gamesBySection);
+    const resolvedIcon = gameTitle
+        ? findGameIcon(gameTitle, Object.values(gamesBySection || {}).flat())
+        : null;
+    const iconSrc = resolvedIcon || gameLogoSrc;
+
     let displayXp =
         xp !== null && xp !== undefined
             ? xp
@@ -40,8 +51,8 @@ export const HighestTransctionCard = ({
             <div className="absolute w-14 h-14 top-3.5 left-4 rounded-full overflow-hidden">
                 <Image
                     className="w-full h-full object-cover"
-                    alt={gameLogoSrc ? `${gameName} game logo` : "Default game logo"}
-                    src={gameLogoSrc || "/download.png"}
+                    alt={iconSrc ? `${gameName} game logo` : "Default game logo"}
+                    src={iconSrc || "/download.png"}
                     width={64}
                     height={64}
                     loading="lazy"
@@ -56,10 +67,15 @@ export const HighestTransctionCard = ({
           font-bold text-[#d9d9d9] text-[15px]
           leading-[18px]
           break-words whitespace-normal
-          line-clamp-2"
+          line-clamp-1"
                 >
                     {gameName}
                 </h2>
+                {taskName && (
+                    <p className="[font-family:'Poppins',Helvetica] font-light text-[#A4A4A4] text-[11px] leading-[14px] line-clamp-1">
+                        {taskName}
+                    </p>
+                )}
             </header>
 
             {/* Status */}
