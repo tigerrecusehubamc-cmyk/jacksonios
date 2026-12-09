@@ -4,6 +4,7 @@ import { useSelector, useDispatch } from 'react-redux';
 import { useRouter } from 'next/navigation';
 import { fetchFullWalletTransactions } from '@/lib/redux/slice/walletTransactionsSlice';
 import { useAuth } from '@/contexts/AuthContext';
+import { APP_VERSION } from "@/lib/appVersion";
 import { HighestTransctionCard } from './HighestTransctionCard';
 
 const ITEMS_PER_PAGE = 10;
@@ -118,7 +119,7 @@ const FullTransactionHistroy = () => {
                 {/* App Version */}
                 <div className="w-full max-w-[335px] mx-auto px-2   mb-1    flex flex-col">
                     <span className="[font-family:'Poppins',Helvetica] font-normal text-[#A4A4A4] text-[10px] tracking-[0] leading-3 whitespace-nowrap">
-                        App Version: {process.env.NEXT_PUBLIC_APP_VERSION || "V0.1.1"}
+                        App Version: {APP_VERSION}
                     </span>
                 </div>
                 <div className="flex flex-col gap-2 items-center w-full">

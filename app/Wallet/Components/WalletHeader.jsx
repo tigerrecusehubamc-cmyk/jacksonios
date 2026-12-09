@@ -1,9 +1,10 @@
 "use client";
+import { APP_VERSION } from "@/lib/appVersion";
 import React from "react";
 import { useRouter } from "next/navigation";
 import { useWalletUpdates } from "@/hooks/useWalletUpdates";
 
-export default function WalletHeader({ balance = 0, appVersion = "V0.1.1", token }) {
+export default function WalletHeader({ balance = 0, appVersion = APP_VERSION, token }) {
     const router = useRouter();
 
     // Use custom hook for real-time wallet updates
