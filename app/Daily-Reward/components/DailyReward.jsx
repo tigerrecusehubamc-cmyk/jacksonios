@@ -12,6 +12,9 @@ import { NotificationService } from "../services/notificationService";
 import { MissedDayRecovery } from "./MissedDayRecovery";
 import { UserFriendlyModal } from "./UserFriendlyModal";
 
+const LOAD_ERROR_MESSAGE =
+    "Couldn't load your daily rewards. Check your connection and try again.";
+
 const DailyReward = () => {
     const router = useRouter();
     const {
@@ -124,7 +127,7 @@ const DailyReward = () => {
                     </MemoizedButton>
 
                     <div className="relative w-[255px] [font-family:'Poppins',Helvetica] font-semibold text-white text-sm text-center tracking-[0] leading-5">
-                        Loading...
+                        {error && !loading ? "Daily Rewards" : "Loading..."}
                     </div>
 
                     <MemoizedButton
@@ -146,7 +149,26 @@ const DailyReward = () => {
                     App Version: V0.0.1
                 </div>
 
-                {/* Skeleton Content */}
+                {/* Error state with Retry (no cached data to show) */}
+                {error && !loading ? (
+                    <div
+                        role="alert"
+                        className="flex flex-col w-[335px] items-center gap-4 absolute top-[247px] left-[calc(50.00%_-_168px)] text-center"
+                    >
+                        <div className="text-red-500 text-4xl">⚠️</div>
+                        <div className="text-white text-sm [font-family:'Poppins',Helvetica]">
+                            {/log in/i.test(error) ? error : LOAD_ERROR_MESSAGE}
+                        </div>
+                        <button
+                            type="button"
+                            onClick={() => fetchWeekData(undefined, true)}
+                            className="px-6 py-2 rounded-full bg-white text-black text-sm font-semibold [font-family:'Poppins',Helvetica]"
+                        >
+                            Retry
+                        </button>
+                    </div>
+                ) : (
+                /* Skeleton Content */
                 <div className="flex flex-col w-[335px] items-start gap-4 absolute top-[247px] left-[calc(50.00%_-_168px)] overflow-x-scroll pb-8">
                     <div className="w-full bg-gray-700 rounded-full h-2 mb-4">
                         <div className="bg-gray-600 h-2 rounded-full w-1/3"></div>
@@ -165,6 +187,7 @@ const DailyReward = () => {
                         ))}
                     </div>
                 </div>
+                )}
             </div>
         );
     }
